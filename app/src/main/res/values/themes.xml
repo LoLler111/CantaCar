@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CantaCar" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+
+    <!-- Solo per l'avvio di MainActivity: blu del marchio con l'icona al centro (prima di Android 12
+         è lo sfondo della finestra di avvio). MainActivity torna a Theme.CantaCar in onCreate. -->
+    <style name="Theme.CantaCar.Launch" parent="Theme.CantaCar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+</resources>

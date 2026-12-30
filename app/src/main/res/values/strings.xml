@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">CantaCar</string>
+    <string name="km">%,d km</string>
+    <string name="garage_empty_title">Nessuna auto</string>
+    <string name="garage_empty_text">Con CantaCar, il libretto canta! L\'inserimento delle auto arriva con una delle prossime versioni.</string>
+    <!-- Solo nelle build di debug. -->
+    <string name="debug_add_car">Aggiungi un\'auto di prova</string>
+</resources>

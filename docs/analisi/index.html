@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Analisi di CantaCar</title>
-<meta name="claude:search" content="Analisi funzionale di CantaCar, app Android per la manutenzione dell'auto, da approvare prima dello sviluppo. Contiene decisioni da prendere, dodici mockup di schermate, regole di calcolo delle scadenze, modello dati, confronto OCR, permessi e fasi. Documento in blu, giallo e corallo con finti telefoni.">
+<meta name="claude:search" content="Analisi funzionale di CantaCar, app Android per la manutenzione dell'auto, approvata prima dello sviluppo. Contiene le decisioni prese, dodici mockup di schermate, regole di calcolo delle scadenze, modello dati, confronto OCR, permessi e fasi. Documento in blu, giallo e corallo con finti telefoni.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -56,8 +56,8 @@ mark{background:var(--new);color:inherit;border-radius:5px;padding:1px 6px;font-
 <svg class="logo" viewBox="0 0 66 52" aria-hidden="true"><use href="#lg"/></svg>
 <h1>CantaCar, l'analisi prima dello sviluppo</h1>
 <p>Apri l'app e vedi subito il prossimo lavoro da fare sulla tua auto, e quando. Tutto resta sul telefono e, se un dato manca, l'app lo dice invece di inventarlo.</p>
-<p><b>Cosa serve da te:</b> guarda le schermate, poi rispondi alle 10 decisioni qui sotto. Se le raccomandazioni ti vanno bene basta «approvo tutto». Il codice parte solo dopo.</p>
-<p>Già deciso il 30 dicembre 2026: identificativo <code>io.github.loller111.cantacar</code>, piano generico ma pronto a diventare specifico, principi di CantaCard per ora tutti validi, repo pubblico con licenza GPL-3.0.</p>
+<p><b>Approvata il 30 dicembre 2026.</b> Le dieci decisioni sono prese, quattro diverse da come le avevo proposte: aggiornamenti, sincronizzazione, gomme stagionali, invito al backup.</p>
+<p>Restano valide le scelte di partenza: identificativo <code>io.github.loller111.cantacar</code>, piano generico ma pronto a diventare specifico, principi di CantaCard per ora tutti validi, repo pubblico con licenza GPL-3.0.</p>
 </div>
 <div class="ph" role="img" aria-label="Schermata della scheda auto con le scadenze">
 <header><svg aria-hidden="true"><use href="#lg"/></svg><div><h4>Panda</h4><small>Benzina con GPL</small></div></header><main>
@@ -74,18 +74,18 @@ mark{background:var(--new);color:inherit;border-radius:5px;padding:1px 6px;font-
 
 <nav aria-label="Sezioni"><div><a href="#decisioni">Decisioni</a><a href="#schermate">Schermate</a><a href="#funzioni">Funzioni</a><a href="#calcolo">Calcolo</a><a href="#piano">Piano e norme</a><a href="#dati">Dati</a><a href="#ocr">OCR</a><a href="#privacy">Permessi</a><a href="#fasi">Fasi</a></div></nav>
 
-<div class="band sun" id="decisioni"><div class="in"><h2>Dieci decisioni da prendere</h2><p>La frase in grassetto è la mia raccomandazione. Per cambiarne una basta il numero, per esempio «4: spenti all'inizio».</p>
+<div class="band sun" id="decisioni"><div class="in"><h2>Le dieci decisioni prese</h2><p>Si possono ancora cambiare: basta indicare il numero.</p>
 <div class="dec">
 <div><b>1. Aspetto come nei mockup</b><p>Testata blu piena, riquadri bianchi senza ombre, giallo per ciò che si avvicina, rosso solo per lo scaduto. Titoli con lo stesso carattere di CantaCard e tema scuro incluso.</p></div>
-<div><b>2. Con una sola auto si apre direttamente la sua scheda</b><p>Con due o più si apre il garage. Alternativa: sempre il garage, con un tocco in più ogni volta.</p></div>
+<div><b>2. Con una sola auto si apre direttamente la sua scheda</b><p>Con due o più si apre il garage.</p></div>
 <div><b>3. «In scadenza» da 30 giorni o 1.000 km prima</b><p>Vale per tutti i lavori. Una soglia diversa per ogni lavoro si può aggiungere dopo.</p></div>
 <div><b>4. Avvisi proposti dopo la prima auto, mai all'avvio</b><p>Un avviso quando un lavoro entra in scadenza e uno quando scade, più un promemoria al mese per aggiornare i km. Tutti si possono spegnere.</p></div>
 <div><b>5. Costo facoltativo in ogni intervento</b><p>Lo storico mostra il totale per anno. Niente grafici né categorie di spesa nella prima versione.</p></div>
 <div><b>6. Auto venduta in archivio, auto eliminata nel cestino per 30 giorni</b><p>In archivio lo storico resta leggibile e gli avvisi si fermano. Il cestino funziona come in CantaCard.</p></div>
-<div><b>7. Nessun permesso Internet</b><p>È la prova più semplice che i dati non escono. In cambio l'APK preso da GitHub non avvisa delle versioni nuove, come invece fa CantaCard.</p></div>
-<div><b>8. Copia automatica di Android attiva</b><p>Come in CantaCard: cambiando telefono i dati tornano. Targa e telaio finiscono però nel backup del tuo account Google. Alternativa: solo il backup su file.</p></div>
-<div><b>9. Cambio gomme stagionale fuori dalla prima versione</b><p>Chi lo vuole crea una scadenza personale con la data. Più avanti può diventare un promemoria pronto.</p></div>
-<div><b>10. Backup su file prima degli avvisi</b><p>Le fasi 5 e 6 si scambiano: dopo la fase 4 provi l'app sulle auto vere, e quei dati devono già potersi salvare.</p></div>
+<div><b>7. Controllo degli aggiornamenti come in CantaCard</b><p>A ogni avvio, in background: se su GitHub c'è una versione nuova compare una riga che la apre nel browser. Serve il permesso Internet, usato solo per questo. Per ora esiste solo la versione GitHub, il Play Store si vedrà più avanti.</p></div>
+<div><b>8. Sincronizzazione come in CantaCard, anche su Drive</b><p>Scegli una volta un file, per esempio in Google Drive: l'app lo aggiorna a ogni modifica e lo rilegge all'apertura. I dati restano nel cloud e due telefoni restano allineati, senza account nell'app. Resta attiva anche la copia automatica di Android.</p></div>
+<div><b>9. Cambio gomme stagionale già pronto</b><p>Quando aggiungi un'auto l'app chiede se fai il cambio gomme. Con un sì crea due scadenze l'anno: invernali entro il 15 novembre, estive entro il 15 maggio.</p></div>
+<div><b>10. Backup consigliato a ogni avvio</b><p>Una riga in cima, mai una finestra che blocca, se ci sono modifiche non ancora salvate. Con la sincronizzazione attiva non compare. Backup e sincronizzazione si fanno prima degli avvisi.</p></div>
 </div></div></div>
 
 <div class="band" id="schermate"><div class="in"><h2>Le schermate</h2><p>Auto, date e officine sono inventate. Oggi, nei mockup, è il 30 dicembre 2026.</p>
@@ -117,7 +117,7 @@ mark{background:var(--new);color:inherit;border-radius:5px;padding:1px 6px;font-
 <figure><div class="ph"><header><svg aria-hidden="true"><use href="#lg"/></svg><h4>CantaCar</h4></header><main>
 <div class="c"><div class="r"><b style="font-size:18px">Panda</b><small>71.400 km</small></div><div class="c red" style="margin-top:8px"><b>Candele</b><small>superate di 3.400 km</small></div><small style="display:block;margin-top:8px">Altri 2 lavori in scadenza</small></div>
 <div class="c"><div class="r"><b style="font-size:18px">Yaris</b><small>38.200 km</small></div><small style="display:block;margin-top:6px">Prossimo: olio e filtro olio, entro il 12 giugno 2027</small></div>
-<div class="bt o w">Aggiungi un'auto</div></main></div>
+<div class="bt o w">Aggiungi un'auto</div><div class="c r"><div><b>Salva una copia</b><small>3 modifiche non salvate</small></div><span class="bt o">Salva</span></div></main></div>
 <figcaption><b>Garage</b>Prima l'auto con il lavoro più urgente. La scheda dell'auto è quella in cima alla pagina.</figcaption></figure>
 <figure><div class="ph"><header><div><h4>Panda</h4><small>Benzina con GPL</small></div></header><main><div class="c"><b>71.400 km</b><small>letti il 28 dicembre</small></div><div class="c red"><b>Candele</b><small>superate di 3.400 km</small></div><div class="c y"><b>Olio e filtro olio</b><small>entro il 20 gennaio, tra 21 giorni</small></div></main><div class="dim"></div><div class="sh"><b style="font-size:18px">Quanti km ha adesso?</b><div class="big">72.150</div><span class="s">Ultima lettura: 71.400 km il 28 dicembre. Oggi dovrebbero essere circa 71.450.</span><div class="r"><div class="bt o w" style="flex:1">Foto</div><div class="bt w" style="flex:1">Salva</div></div></div></div>
 <figcaption><b>Aggiorna i km</b>La stima aiuta, ma non diventa mai una lettura. Un numero più basso del precedente chiede conferma.</figcaption></figure>
@@ -147,17 +147,17 @@ mark{background:var(--new);color:inherit;border-radius:5px;padding:1px 6px;font-
 <div class="c" style="color:#14233a"><small>CantaCar</small><b>Panda: candele da cambiare</b><small>Superate di 3.400 km.</small></div><div class="c" style="color:#14233a"><small>CantaCar</small><b>Quanti km ha la Yaris?</b><small>Ultima lettura un mese fa. Tocca per aggiornarla.</small></div></main></div>
 <figcaption><b>Avvisi</b>Al massimo uno al giorno per auto: i lavori dello stesso giorno stanno insieme.</figcaption></figure>
 <figure><div class="ph"><header><h4>Impostazioni</h4></header><main>
-<h5>Avvisi</h5><div class="c r"><b>Scadenze</b><span class="sw"></span></div><div class="c r"><b>Promemoria km ogni mese</b><span class="sw"></span></div><h5>I tuoi dati</h5><div class="c"><b>Salva una copia</b><small>Un file dove vuoi tu</small></div><div class="c"><b>Ripristina</b></div><div class="c"><b>Auto archiviate</b></div><div class="c"><b>Cestino</b></div><h5>Informazioni</h5><div class="c"><b>Intervalli indicativi</b><small>Vale il libretto di manutenzione.</small></div></main></div>
-<figcaption><b>Impostazioni</b>Copia e ripristino funzionano come in CantaCard, senza account.</figcaption></figure>
+<h5>Avvisi</h5><div class="c r"><b>Scadenze</b><span class="sw"></span></div><div class="c r"><b>Promemoria km ogni mese</b><span class="sw"></span></div><h5>I tuoi dati</h5><div class="c"><b>Salva una copia</b><small>Un file dove vuoi tu</small></div><div class="c"><b>Ripristina una copia</b></div><div class="c"><b>Sincronizza</b><small>Con un file, anche in Drive</small></div><div class="c"><b>Archiviate e cestino</b></div><div class="c"><b>Intervalli indicativi</b><small>Vale il libretto di manutenzione.</small></div></main></div>
+<figcaption><b>Impostazioni</b>Copia, ripristino e sincronizzazione funzionano come in CantaCard, senza account.</figcaption></figure>
 </div></div></div>
 
-<div class="band" id="funzioni" style="padding-top:0"><div class="in"><h2>Cosa fa la prima versione, e cosa no</h2><div class="two"><div><h3>Dentro</h3><ul><li>Più auto, ognuna con il suo piano, i suoi km e il suo storico.</li><li>Moduli per benzina, diesel, ibrida ed elettrica, più GPL e metano con la loro partenza.</li><li>Scadenze per km, per data o per tutte e due.</li><li>Scadenze di legge distinte dai consigli: revisione, serbatoio GPL, bombole.</li><li>Scadenze con data scritta da te: bollo, assicurazione, gomme, qualsiasi altra.</li><li>Intervalli modificabili, lavori personali, lavori disattivabili.</li><li>Storico con costi, avvisi, copia e ripristino, archivio e cestino.</li><li>Lettura del libretto e del quadro strumenti, nelle ultime fasi.</li></ul></div>
-<div><h3>Fuori, per scelta</h3><ul><li>Piani specifici per modello: il formato li prevede, i dati no.</li><li>Consumi e rifornimenti: è un'altra app, e chiederebbe un dato a ogni pieno.</li><li>Calcolo del bollo, perché cambia per regione.</li><li>Calcolo della scadenza delle bombole di metano.</li><li>Collegamento alla presa OBD, GPS e conteggio automatico dei km.</li><li>La stessa auto condivisa su due telefoni: si può passare con una copia su file. CantaCard ha già una sincronizzazione da cui partire.</li><li>Inglese: testi già separati, traduzione quando serve.</li></ul></div></div></div></div>
+<div class="band" id="funzioni" style="padding-top:0"><div class="in"><h2>Cosa fa la prima versione, e cosa no</h2><div class="two"><div><h3>Dentro</h3><ul><li>Più auto, ognuna con il suo piano, i suoi km e il suo storico.</li><li>Moduli per benzina, diesel, ibrida ed elettrica, più GPL e metano con la loro partenza.</li><li>Scadenze per km, per data o per tutte e due.</li><li>Scadenze di legge distinte dai consigli: revisione, serbatoio GPL, bombole.</li><li>Scadenze con data scritta da te: bollo, assicurazione, qualsiasi altra.</li><li>Cambio gomme stagionale, per chi lo fa.</li><li>Intervalli modificabili, lavori personali, lavori disattivabili.</li><li>Storico con costi, avvisi, archivio e cestino.</li><li>Copia, ripristino e sincronizzazione su file. La stessa auto può stare su due telefoni.</li><li>Avviso quando c'è una versione nuova dell'app.</li><li>Lettura del libretto e del quadro strumenti, nelle ultime fasi.</li></ul></div>
+<div><h3>Fuori, per scelta</h3><ul><li>Piani specifici per modello: il formato li prevede, i dati no.</li><li>Consumi e rifornimenti: è un'altra app, e chiederebbe un dato a ogni pieno.</li><li>Calcolo del bollo, perché cambia per regione.</li><li>Calcolo della scadenza delle bombole di metano.</li><li>Collegamento alla presa OBD, GPS e conteggio automatico dei km.</li><li>Inglese: testi già separati, traduzione quando serve.</li></ul></div></div></div></div>
 
 <div class="band deep" id="calcolo"><div class="in"><h2>Ogni lavoro parte dal suo ultimo cambio, non dall'età dell'auto</h2>
 <p>La stessa Panda, tre lavori. La riga gialla è l'ultima lettura, 71.400 km.</p>
 <div class="km" id="km"></div>
-<h3>Le regole</h3><p>Le regole del progetto restano tutte. Quelle con <mark>nuova</mark> chiudono casi che il progetto non copriva: approvandole diventano parte del calcolo.</p>
+<h3>Le regole</h3><p>Le regole del progetto restano tutte. Quelle con <mark>nuova</mark> chiudono casi che il progetto non copriva.</p>
 <table class="stack"><thead><tr><th>Caso</th><th>Cosa fa l'app</th></tr></thead><tbody>
 <tr><td>Partenza</td><td>Ultimo intervento. Se «mai fatto», l'inizio del componente. Se «non lo so», nessuna data: da verificare.</td></tr>
 <tr><td>Km e mesi insieme</td><td>Vince quello che arriva prima. Se manca una partenza si calcola solo l'altra parte.</td></tr>
@@ -168,6 +168,7 @@ mark{background:var(--new);color:inherit;border-radius:5px;padding:1px 6px;font-
 <tr><td>Lettura più bassa <mark>nuova</mark></td><td>Il confronto segue la data della lettura, non l'ordine in cui la scrivi. Aggiungere un vecchio lavoro non fa scattare l'allarme.</td></tr>
 <tr><td>Revisione <mark>nuova</mark></td><td>La prima a 4 anni dall'immatricolazione, poi ogni 2 dall'ultima fatta. Scade alla fine del mese, non nel giorno esatto.</td></tr>
 <tr><td>Serbatoio GPL <mark>nuova</mark></td><td>10 anni dal collaudo se montato dopo, dall'immatricolazione se di fabbrica. Con il serbatoio nuovo si riparte dal nuovo collaudo.</td></tr>
+<tr><td>Cambio gomme <mark>nuova</mark></td><td>Scade ogni anno nello stesso giorno. Dopo un «Fatto» vale la prima data che dista almeno 6 mesi. Con la soglia di 30 giorni l'avviso cade a metà ottobre e a metà aprile, quando si può già fare.</td></tr>
 <tr><td>Ordine nella scheda <mark>nuova</mark></td><td>Prima gli scaduti, poi quelli in scadenza, poi gli altri per data stimata. I lavori da verificare stanno in fondo, contati.</td></tr>
 </tbody></table>
 <h3>I casi che i test devono superare</h3>
@@ -179,6 +180,7 @@ mark{background:var(--new);color:inherit;border-radius:5px;padding:1px 6px;font-
 <tr><td>Serbatoio GPL collaudato il 10/03/2024</td><td>10/03/2034, qualunque sia l'immatricolazione.</td></tr>
 <tr><td>GPL di fabbrica, immatricolata il 14/05/2019</td><td>Serbatoio entro il 14/05/2029.</td></tr>
 <tr><td>Immatricolata il 14/05/2019, ultima revisione il 09/05/2025</td><td>Prima entro il 31/05/2023, prossima entro il 31/05/2027.</td></tr>
+<tr><td>Gomme invernali montate il 20/10/2026</td><td>Prossime entro il 15/11/2027.</td></tr>
 <tr><td>Montaggio del GPL</td><td>Olio, freni e filtro abitacolo non cambiano.</td></tr>
 <tr><td>Due auto con gli stessi lavori</td><td>Non si influenzano.</td></tr>
 </tbody></table></div></div>
@@ -189,35 +191,38 @@ mark{background:var(--new);color:inherit;border-radius:5px;padding:1px 6px;font-
 <div><h3>Norme ricontrollate</h3><ul>
 <li><b>Revisione:</b> 4 anni, poi ogni 2, entro il mese (<a href="https://www.mit.gov.it/revisione-periodica-veicoli">Ministero dei Trasporti</a>). Per taxi, noleggio con conducente e ambulanze è ogni anno: caso non previsto, l'intervallo si può modificare.</li>
 <li><b>Serbatoio GPL:</b> 10 anni, dal collaudo o dall'immatricolazione se di fabbrica (<a href="https://www.sicurauto.it/news/codice-della-strada/serbatoio-gpl-auto-scaduto-sanzioni-e-rischi/">SicurAUTO</a>, che cita la circolare ministeriale B76/2000MOT). La circolare originale non l'ho letta: <b>da confermare con un installatore prima di pubblicare</b>.</li>
-<li><b>Metano, cambiato quest'anno:</b> dal 24 giugno 2026 vale il <a href="https://www.gazzettaufficiale.it/eli/id/2026/06/09/26G00116/sg">decreto 12 marzo 2026, n. 98</a>. Secondo la stampa di settore, le officine riconosciute possono fare la verifica visiva e la cadenza non sembra cambiata. Resta giusto copiare la data dal cartellino.</li></ul></div></div></div></div>
+<li><b>Metano, cambiato quest'anno:</b> dal 24 giugno 2026 vale il <a href="https://www.gazzettaufficiale.it/eli/id/2026/06/09/26G00116/sg">decreto 12 marzo 2026, n. 98</a>. Secondo la stampa di settore, le officine riconosciute possono fare la verifica visiva e la cadenza non sembra cambiata. Resta giusto copiare la data dal cartellino.</li>
+<li><b>Gomme invernali:</b> obbligo dal 15 novembre al 15 aprile dove c'è un'ordinanza, con montaggio dal 15 ottobre e smontaggio fino al 15 maggio (<a href="https://www.sicurauto.it/news/codice-della-strada/cambio-gomme-invernali-quando-e-come-farlo/">SicurAUTO</a>). Le ordinanze locali possono cambiare le date, che si possono modificare.</li></ul></div></div></div></div>
 
-<div class="band" id="dati" style="padding-top:0"><div class="in"><h2>Modello dati, con sette correzioni</h2><p>Un solo file JSON, con scrittura sicura e lettura tollerante. Se qualcosa non si legge, l'originale viene messo da parte prima di riscriverlo. Rispetto al progetto propongo:</p>
+<div class="band" id="dati" style="padding-top:0"><div class="in"><h2>Modello dati, con nove correzioni</h2><p>Un solo file JSON, con scrittura sicura e lettura tollerante. Se qualcosa non si legge, l'originale viene messo da parte prima di riscriverlo. Rispetto al progetto cambia:</p>
 <table class="stack"><thead><tr><th>Dove</th><th>Cosa cambia</th><th>Perché</th></tr></thead><tbody>
 <tr><td>Auto, carburante</td><td>Benzina, diesel, ibrida, elettrica, altro. GPL e metano sono sempre un componente, anche di fabbrica.</td><td>Un solo modo di dire la stessa cosa.</td></tr>
 <tr><td>Auto</td><td>Aggiungo <code>cilindrata?</code>, <code>potenzaKw?</code>, <code>archiviata</code>, <code>eliminataIl?</code></td><td>Piano specifico, archivio, cestino.</td></tr>
 <tr><td>Voce</td><td>Aggiungo <code>nome?</code></td><td>Lavori personali.</td></tr>
 <tr><td>Voce</td><td>Aggiungo <code>statoIniziale</code>: mai fatto o non lo so. «Fatto» è un intervento vero.</td><td>Lo stato non può contraddire lo storico.</td></tr>
+<tr><td>Voce</td><td>Aggiungo <code>giornoAnnuale?</code>, per esempio 15 novembre</td><td>Cambio gomme stagionale.</td></tr>
 <tr><td>Intervento</td><td>Aggiungo <code>descrizione?</code>, e le voci possono essere vuote</td><td>Riparazioni fuori dal piano, come le gomme.</td></tr>
 <tr><td>Intervento</td><td>Costo in centesimi, numero intero</td><td>Somme esatte.</td></tr>
 <tr><td>Lettura</td><td>Aggiungo <code>id</code> e l'origine <code>intervento</code></td><td>Correggere una lettura sbagliata.</td></tr>
+<tr><td>Tutti</td><td>Ogni elemento ha <code>id</code> e <code>updatedAt</code>. Si ricorda anche cosa è stato eliminato, e quando.</td><td>Sincronizzare due telefoni.</td></tr>
 </tbody></table></div></div>
 
 <div class="band" id="ocr" style="padding-top:0"><div class="in"><h2>OCR: Tesseract è l'unico coerente con i principi di oggi</h2><p>La scelta si fa nella fase 7, provando i motori sugli stessi libretti. Se Tesseract legge abbastanza bene si usa quello. Altrimenti ti porto i numeri e decidi se fare un'eccezione.</p>
 <table class="stack"><thead><tr><th>Motore</th><th>Peso in più su un telefono recente</th><th>Privacy</th></tr></thead><tbody>
 <tr><td>Tesseract</td><td>Circa 3,2 MB, più i dati della lingua, ancora da misurare</td><td>Tutto sul telefono, nessun invio.</td></tr>
-<tr><td>ML Kit incluso</td><td>Circa 5,8 MB</td><td>Lettura sul telefono, ma invia a Google dati diagnostici e d'uso. Aggiunge il permesso Internet.</td></tr>
+<tr><td>ML Kit incluso</td><td>Circa 5,8 MB</td><td>Lettura sul telefono, ma invia a Google dati diagnostici e d'uso.</td></tr>
 <tr><td>ML Kit via Play Services</td><td>Circa 0,3 MB secondo Google</td><td>Come sopra, e scarica il modello al primo uso.</td></tr></tbody></table>
 <p>I pesi di Tesseract 4.9.0 e di ML Kit incluso li ho misurati nei pacchetti, compressi, per processori arm64. Sono librerie più pesanti dell'intera CantaCard, circa 2 MB. I dati inviati sono descritti nella <a href="https://developers.google.com/ml-kit/android-data-disclosure">pagina di Google</a>.</p>
 <p>Restano fermi: i campi C con nome e indirizzo non si leggono mai, la foto si elimina subito, nel repo solo testi inventati. Vanno provati sia la carta di circolazione sia il Documento Unico che l'ha sostituita.</p></div></div>
 
-<div class="band" id="privacy" style="padding-top:0"><div class="in"><h2>Tre permessi in tutto, e solo quando servono</h2>
+<div class="band" id="privacy" style="padding-top:0"><div class="in"><h2>Quattro permessi, chiesti solo quando servono</h2>
 <table class="stack"><thead><tr><th>Permesso</th><th>A cosa serve</th><th>Quando si chiede</th></tr></thead><tbody>
-<tr><td>Notifiche</td><td>Avvisi delle scadenze</td><td>Dopo la prima auto, dalla fase 6</td></tr><tr><td>Avvio del telefono</td><td>Rimettere in programma gli avvisi dopo un riavvio</td><td>Android non lo chiede all'utente</td></tr><tr><td>Fotocamera</td><td>Libretto, quadro strumenti, fatture</td><td>Al primo uso, dalla fase 7</td></tr></tbody></table>
-<div class="two"><div><h3>Da CantaCard si riusa</h3><ul><li>Gradle, versioni delle librerie, R8, firma e controlli su GitHub.</li><li>Tema, testata, titolo e riquadri dei moduli.</li><li>Salvataggio JSON sicuro e test di compatibilità tra versioni.</li><li>Copia e ripristino su file, cestino e «Annulla».</li><li>Fotocamera con CameraX, quando arriva la fase 7.</li></ul></div>
+<tr><td>Internet</td><td>Sapere se c'è una versione nuova dell'app. Nessun dato inviato.</td><td>Android non lo chiede all'utente, dalla fase 4</td></tr><tr><td>Notifiche</td><td>Avvisi delle scadenze</td><td>Dopo la prima auto, dalla fase 6</td></tr><tr><td>Avvio del telefono</td><td>Rimettere in programma gli avvisi dopo un riavvio</td><td>Android non lo chiede all'utente</td></tr><tr><td>Fotocamera</td><td>Libretto, quadro strumenti, fatture</td><td>Al primo uso, dalla fase 7</td></tr></tbody></table>
+<div class="two"><div><h3>Da CantaCard si riusa</h3><ul><li>Gradle, versioni delle librerie, R8, firma e controlli su GitHub.</li><li>Tema, testata, titolo e riquadri dei moduli.</li><li>Salvataggio JSON sicuro e test di compatibilità tra versioni.</li><li>Copia, ripristino e sincronizzazione su file, cestino e «Annulla».</li><li>Controllo degli aggiornamenti e pubblicazione su GitHub.</li><li>Fotocamera con CameraX, quando arriva la fase 7.</li></ul></div>
 <div><h3>Rischi da tenere d'occhio</h3><ul><li><b>Intervallo sbagliato preso per vero.</b> Origine e avvertenza sempre visibili accanto al piano.</li><li><b>Km mai aggiornati.</b> Stima, promemoria mensile e aggiornamento in due tocchi.</li><li><b>Troppi «non lo so» all'inizio.</b> Un elenco a parte, con un'azione per riga.</li><li><b>OCR poco preciso su fogli piegati.</b> Conferma obbligatoria e inserimento a mano sempre possibile.</li><li><b>Norme che cambiano.</b> Valori di legge in un solo punto del codice, con la data dell'ultimo controllo.</li></ul></div></div></div></div>
 
-<div class="band blue" id="fasi" style="--link:#ffd166"><div class="in"><h2>Le fasi, dopo la tua approvazione</h2><p>Un commit per fase, ognuna funzionante, con una pausa per il tuo controllo.</p><ol class="st">
-<li><b>Scheletro</b>Tema, icona, modello dati e salvataggio, con i test.</li><li><b>Calcolo</b>Tutte le regole e i casi di questa pagina, senza schermate.</li><li><b>Auto a mano</b>Prime domande, moduli GPL e metano, garage e scheda.</li><li><b>Interventi</b>«Fatto», storico, intervalli e aggiornamento dei km. <b>Prova sulle auto vere.</b></li><li><b>Copia e ripristino</b>Anticipata, se approvi la decisione 10.</li><li><b>Stima e avvisi</b>Media dei km, notifiche, promemoria mensile.</li><li><b>OCR del libretto</b>Confronto dei motori, poi lettura.</li><li><b>Foto e PDF</b>Quadro strumenti, fattura, storico per chi compra.</li></ol></div></div>
+<div class="band blue" id="fasi" style="--link:#ffd166"><div class="in"><h2>Le fasi dello sviluppo</h2><p>Un commit per fase, ognuna funzionante, con una pausa per il tuo controllo.</p><ol class="st">
+<li><b>Scheletro</b>Tema, icona, modello dati e salvataggio, con i test.</li><li><b>Calcolo</b>Tutte le regole e i casi di questa pagina, senza schermate.</li><li><b>Auto a mano</b>Prime domande, GPL e metano, cambio gomme, garage e scheda.</li><li><b>Interventi</b>«Fatto», storico, intervalli, km e controllo degli aggiornamenti. <b>Prova sulle auto vere.</b></li><li><b>Copia e sincronizzazione</b>File di backup, invito all'avvio, sincronizzazione anche su Drive.</li><li><b>Stima e avvisi</b>Media dei km, notifiche, promemoria mensile.</li><li><b>OCR del libretto</b>Confronto dei motori, poi lettura.</li><li><b>Foto e PDF</b>Quadro strumenti, fattura, storico per chi compra.</li></ol></div></div>
 <script>{
 const p=k=>(k-40000)/450,R=[
 ['Candele','Fatte a 48.000, ogni 20.000 con il GPL: scadute a 68.000.',48000,68000],

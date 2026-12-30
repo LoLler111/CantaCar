@@ -1,0 +1,42 @@
+# Test e build a ogni push. La release è firmata con la chiave di debug: serve solo a misurare
+# l'APK, mai da distribuire.
+name: Build e test
+
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Resta alla v5 come in CantaCard: dalla v6 la cache è un componente proprietario.
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Test e build
+        run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --stacktrace
+
+      - name: Dimensione APK
+        run: |
+          for f in app/build/outputs/apk/*/*.apk; do
+            echo "$f $(stat -c %s "$f") byte" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-debug
+          path: app/build/outputs/apk/debug/*.apk

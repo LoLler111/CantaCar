@@ -25,32 +25,46 @@ Confermato il 30/12/2026:
   pubblicità né analytics, poche dipendenze, APK piccolo.
 - `applicationId` = `io.github.loller111.cantacar` (definitivo), namespace `dev.cantacar`.
 - Repo pubblico, licenza GPL-3.0 come CantaCard.
-- **Prima l'analisi di tutta l'app con i mockup, poi lo sviluppo.**
-
-## Proposto, da confermare con l'utente prima di scriverlo nel codice
-
-- `docs/analisi/index.html`: analisi completa con 10 decisioni, schermate, regole di calcolo nuove,
-  correzioni al modello dati e ordine delle fasi. **Finché l'utente non la approva non si scrive
-  codice.** Dopo l'approvazione riportare qui le scelte valide.
+- Analisi approvata: `docs/analisi/index.html` (schermate, regole, casi di test, dati). Se differisce
+  da questo file, vale questo file.
+- Aspetto come nei mockup: testata blu, riquadri bianchi senza ombre, giallo = in scadenza, rosso solo
+  = scaduto, titoli in Baloo 2, tema scuro.
+- Con una sola auto l'app si apre sulla sua scheda, con due o più sul garage.
+- "In scadenza" da 30 giorni o 1.000 km prima.
+- Avvisi proposti dopo la prima auto, mai all'avvio: in scadenza, scaduto, promemoria km mensile.
+- Costo facoltativo in ogni intervento, totale per anno nello storico.
+- Auto venduta in archivio (storico leggibile, niente avvisi), eliminata nel cestino per 30 giorni.
+- **Controllo aggiornamenti come CantaCard** (GitHub Releases, a ogni avvio, riga che apre il browser).
+  Internet serve solo a questo. Per ora solo la versione GitHub, il Play Store più avanti.
+- **Sincronizzazione su file come CantaCard**, anche su Drive via SAF, più la copia automatica di Android.
+- **Cambio gomme stagionale** per chi lo fa: domanda quando si aggiunge l'auto, invernali entro il
+  15/11, estive entro il 15/05, date modificabili.
+- **Backup consigliato a ogni avvio** con una riga (mai una finestra) se ci sono modifiche non salvate;
+  non compare con la sincronizzazione attiva.
 
 ## Aperto
 
 - Motore OCR (vedi "OCR").
-- Aspetto delle schermate: mockup nell'analisi, da approvare.
 - Decorrenza dei 10 anni del serbatoio GPL: da confermare con un installatore prima di pubblicare.
 
 ## Modello dati
 
 ```
-Auto        id, nome, marca?, modello?, targa?, telaio?, immatricolazione?, carburante,
-            codiceMotore?, cambio?, kmAnnui?, updatedAt
-Lettura     autoId, data, km, origine (mano | foto)
-Componente  id, autoId, tipo (auto | gpl | metano | altro), nome, dataInizio, kmInizio
-Voce        id, autoId, componenteId, tipoLavoro, ogniKm?, ogniMesi?, scadenzaFissa?,
-            origine (generico | utente | casa), attiva, promemoriaSenzaIntervallo
-Intervento  id, autoId, data?, km?, voci[], costo?, officina?, nota?, foto?
+Garage      auto[], letture[], componenti[], voci[], interventi[], eliminati (id -> quando)
+Auto        id, nome, carburante (benzina | diesel | ibrida | elettrica | altro), marca?, modello?,
+            targa?, telaio?, immatricolazione?, cilindrata?, potenzaKw?, codiceMotore?, cambio?,
+            kmAnnui?, archiviata, eliminataIl?
+Lettura     id, autoId, data, km, origine (mano | foto | intervento)
+Componente  id, autoId, tipo (auto | gpl | metano | altro), nome?, dataInizio?, kmInizio?
+Voce        id, autoId, componenteId, tipoLavoro, nome?, ogniKm?, ogniMesi?, scadenzaFissa?,
+            giornoAnnuale?, origine (generico | utente | casa), attiva, promemoriaSenzaIntervallo,
+            statoIniziale (mai fatto | non lo so)
+Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, officina?, nota?, foto?
 ```
 
+- Ogni elemento ha anche `updatedAt`: con `eliminati` serve alla sincronizzazione.
+- GPL e metano sono sempre un componente, anche di fabbrica (inizio: immatricolazione, km 0).
+- "Fatto" non è uno stato: è un intervento.
 - Obbligatori per creare un'auto: nome, carburante, km attuali. Il resto si completa dopo.
 - Ogni auto ha un componente `auto` (inizio: immatricolazione, km 0). GPL, metano, un motore o una
   batteria sostituiti sono altri componenti con il loro inizio.
@@ -70,9 +84,18 @@ Intervento  id, autoId, data?, km?, voci[], costo?, officina?, nota?, foto?
    contato dall'ultimo cambio e non dall'installazione dell'impianto. Un valore scritto dall'utente
    vince su tutto.
 6. Km stimati = ultima lettura + media giornaliera (dalle letture; con meno di due, dai km annui
-   dichiarati). Sempre indicati come stima ("circa"), mai salvati come lettura.
-7. Una lettura più bassa della precedente si segnala e si chiede conferma.
+   dichiarati). Media sulle letture degli ultimi 12 mesi, se coprono almeno 30 giorni. Sempre
+   indicati come stima ("circa"), mai salvati come lettura.
+7. Una lettura più bassa della precedente (per data, non per ordine di inserimento) si segnala e si
+   chiede conferma.
 8. Una scadenza di legge (serbatoio GPL, bombole, revisione) si vede sempre distinta da un consiglio.
+9. Superato solo in stima: resta "in scadenza" e chiede i km. Scaduto solo con data passata o lettura vera.
+10. I km di un intervento valgono anche come lettura.
+11. Un "Fatto" chiude tutte le voci dello stesso `tipoLavoro`; con due intervalli dell'utente vale il più corto.
+12. Revisione: 48 mesi dall'immatricolazione, poi 24 dall'ultima, sempre a fine mese.
+13. Serbatoio GPL: 120 mesi dal collaudo, o dall'immatricolazione se di fabbrica; se sostituito riparte.
+14. `giornoAnnuale`: dopo un intervento vale la prima data che dista almeno 6 mesi.
+15. Ordine: scaduti, in scadenza, altri per data stimata; "da verificare" in fondo, contati.
 
 Casi di test minimi:
 
@@ -80,6 +103,10 @@ Casi di test minimi:
 - Candele mai cambiate, auto a 40.000 km, intervallo GPL 20.000 → già scadute, da controllare.
 - Olio ogni 15.000 km o 12 mesi: con pochi km vince la data, con molti km vincono i km.
 - Serbatoio GPL collaudato il 10/03/2024 → 10/03/2034, qualunque sia l'immatricolazione.
+- Serbatoio di fabbrica, immatricolata il 14/05/2019 → 14/05/2029.
+- Candele cambiate a 44.000, GPL montato a 45.000 → 64.000.
+- Immatricolata il 14/05/2019: revisione entro 31/05/2023; fatta il 09/05/2025 → entro 31/05/2027.
+- Gomme invernali montate il 20/10/2026 → entro 15/11/2027.
 - Montare il GPL non cambia la scadenza di olio, freni e filtro abitacolo.
 - Due auto con gli stessi lavori non si influenzano.
 
@@ -120,8 +147,9 @@ Casi di test minimi:
 2. Scheda già compilata: campi letti pronti, dubbi evidenziati, mancanti vuoti. Si conferma sempre.
 3. Domande su ciò che il libretto non dice: km attuali, km all'anno, cambio e, **sempre, anche se
    l'OCR legge "benzina"**, "Hai un impianto GPL o metano montato dopo?" con data del collaudo e km.
-4. Ultimi lavori fatti, ognuno con "Non lo so" e "Mai fatto".
-5. Piano pronto, con la prossima scadenza in evidenza.
+4. Cambio gomme stagionale: sì o no.
+5. Ultimi lavori fatti, ognuno con "Non lo so" e "Mai fatto".
+6. Piano pronto, con la prossima scadenza in evidenza.
 
 ## OCR
 
@@ -156,9 +184,9 @@ Rosso solo per ciò che è scaduto.
 1. Scheletro, tema, icona, modello dati e salvataggio JSON.
 2. Calcolo delle scadenze con tutti i test, senza interfaccia.
 3. Auto inserite a mano, domande iniziali, moduli GPL e metano, elenco scadenze.
-4. Interventi: "Fatto", storico, modifica degli intervalli.
-5. Km: aggiornamento rapido, stima, notifiche delle scadenze.
-6. Backup e ripristino.
+4. Interventi: "Fatto", storico, modifica degli intervalli, aggiornamento km, controllo aggiornamenti.
+5. Backup, ripristino, invito all'avvio, sincronizzazione.
+6. Stima dei km e notifiche.
 7. OCR del libretto.
 8. Foto del quadro strumenti e della fattura; PDF dello storico per chi vende l'auto.
 
