@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -16,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,6 +40,7 @@ fun CampoTesto(
     tastiera: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
     trasformazione: VisualTransformation = VisualTransformation.None,
     dentroRiquadro: Boolean = false,
+    stile: TextStyle = LocalTextStyle.current,
 ) {
     val colori = MaterialTheme.colorScheme
     val forma = MaterialTheme.shapes.medium
@@ -56,6 +59,7 @@ fun CampoTesto(
             onValueChange = onValore,
             label = { Text(etichetta) },
             singleLine = true,
+            textStyle = stile,
             isError = errore != null,
             keyboardOptions = tastiera,
             visualTransformation = trasformazione,
@@ -99,6 +103,7 @@ fun CampoNumero(
     errore: String? = null,
     aiuto: String? = null,
     dentroRiquadro: Boolean = false,
+    stile: TextStyle = LocalTextStyle.current,
 ) = CampoTesto(
     valore = valore,
     onValore = { onValore(soloCifre(it).trimStart('0').ifEmpty { if ('0' in it) "0" else "" }.take(cifre)) },
@@ -109,6 +114,7 @@ fun CampoNumero(
     tastiera = tastieraNumeri,
     trasformazione = if (migliaia) PuntiMigliaia else VisualTransformation.None,
     dentroRiquadro = dentroRiquadro,
+    stile = stile,
 )
 
 /** Una data scritta con la tastiera numerica: le barre compaiono da sole. */

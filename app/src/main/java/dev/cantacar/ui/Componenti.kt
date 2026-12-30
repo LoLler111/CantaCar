@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -38,15 +39,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -94,7 +99,7 @@ fun Testata(
                 titolo,
                 style = TextStyle(fontFamily = TitleFont, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 32.sp),
                 color = Color.White,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
@@ -107,16 +112,22 @@ fun Testata(
 }
 
 /** Testata e sotto un elenco che scorre, largo al massimo quanto si legge bene su un tablet. */
+/** Spazio in più in fondo agli elenchi mentre si vede un avviso con "Annulla", per non coprire l'ultimo pulsante. */
+val LocalSpazioAvviso = compositionLocalOf { 0.dp }
+
 @Composable
 fun Schermata(
     testata: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     stato: LazyListState = rememberLazyListState(),
+    /** Riga fissa sotto la testata, fuori dall'elenco: può arrivare a schermata già aperta. */
+    avviso: @Composable () -> Unit = {},
     contenuto: LazyListScope.() -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column {
             testata()
+            avviso()
             Box(contentAlignment = Alignment.TopCenter, modifier = modifier.fillMaxSize()) {
                 LazyColumn(
                     state = stato,
@@ -124,7 +135,7 @@ fun Schermata(
                         start = 16.dp,
                         end = 16.dp,
                         top = 16.dp,
-                        bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                        bottom = 16.dp + LocalSpazioAvviso.current + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
                     ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.widthIn(max = 640.dp).fillMaxSize(),
@@ -145,6 +156,54 @@ fun Riquadro(
 ) {
     Surface(color = colore, contentColor = contenuto, shape = MaterialTheme.shapes.medium, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    }
+}
+
+/** Un testo con il suo pulsante a destra; con i caratteri molto grandi il pulsante va sotto. */
+@Composable
+fun ConPulsante(pulsante: @Composable () -> Unit, modifier: Modifier = Modifier, testo: @Composable ColumnScope.() -> Unit) {
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(modifier, Arrangement.spacedBy(8.dp)) {
+            Column(content = testo)
+            pulsante()
+        }
+    } else {
+        Row(modifier, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), content = testo)
+            pulsante()
+        }
+    }
+}
+
+/** Riga che apre un'altra pagina. */
+@Composable
+fun RigaApri(testo: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = cardColor, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(testo, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text("›", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics {})
+        }
+    }
+}
+
+/** Un nome con l'interruttore: si tocca tutta la riga. */
+@Composable
+fun RigaInterruttore(testo: String, acceso: Boolean, onCambia: (Boolean) -> Unit, sotto: String? = null) {
+    Surface(color = cardColor, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .toggleable(acceso, role = Role.Switch, onValueChange = onCambia)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(testo, style = MaterialTheme.typography.titleMedium)
+                if (sotto != null) {
+                    Text(sotto, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Switch(checked = acceso, onCheckedChange = null, modifier = Modifier.heightIn(min = 40.dp))
+        }
     }
 }
 

@@ -274,6 +274,18 @@ class ScadenzeTest {
     }
 
     @Test
+    fun iKmSenzaDataNonCompletanoLUltimoInterventoConLaData() {
+        val vecchie = garage(gpl = true).fatto(Lavoro.CANDELE, km = 48_000)
+        // Cambiate oggi senza scrivere i km: non sono più scadute a 68.000, ma la prossima volta non si sa.
+        val oggi = vecchie.fatto(Lavoro.CANDELE, "2026-12-30").scadenza(Lavoro.CANDELE)
+        assertEquals(Motivo.MANCA_LA_PARTENZA, oggi.motivo)
+        // Una lettura successiva con meno km dimostra che quello senza data è il più recente.
+        val dopo = garage(gpl = true).fatto(Lavoro.CANDELE, "2020-01-01")
+        val provato = dopo.con(Lettura("l0", "a", data("2024-01-01"), 40_000)).fatto(Lavoro.CANDELE, km = 48_000)
+        assertEquals(68_000, provato.scadenza(Lavoro.CANDELE).km)
+    }
+
+    @Test
     fun unInterventoSenzaDataMaConPiuKmEPiuRecente() {
         val s = garage().fatto(Lavoro.OLIO_MOTORE, "2020-01-01", 30_000).fatto(Lavoro.OLIO_MOTORE, km = 65_000)
             .scadenza(Lavoro.OLIO_MOTORE)

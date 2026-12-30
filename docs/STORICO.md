@@ -30,3 +30,16 @@
 - Font dei titoli con cifre e accenti (+17 KB). Tolto il pulsante "Aggiungi un'auto di prova".
 - Provata con Robolectric in un progetto a parte (Android 8 e 16, tema scuro, caratteri al 160%,
   rotazione), non ancora su un telefono. APK release 1,2 MB.
+
+## Fase 4: interventi, storico, archivio (30/12/2026, 0.1.0, mai pubblicata)
+
+- «Aggiorna» i km, «Fatto» con più lavori insieme, costo, officina e nota, «Annulla» per 10 secondi,
+  storico per anno con il totale, dettaglio di un lavoro con intervallo modificabile, lavori personali,
+  lavori non seguiti, archivio e cestino, controllo aggiornamenti preso da CantaCard (permesso Internet).
+- Logica senza Android in `data/Azioni.kt`, `modulo/ModuloIntervento.kt` e `modulo/ModuloVoce.kt`;
+  percorso delle schermate in `ui/App.kt`.
+- Corretto il calcolo: un «Fatto» con la sola data non prende più i km di un vecchio intervento senza data.
+- Corretta la lettura del file: i lavori di un impianto tolto non si perdono più.
+- Provata con Robolectric come la fase 3. Limite trovato: un campo di testo dentro una finestra
+  (foglio o dialogo) blocca Robolectric, quindi il foglio dei km è provato solo in un riquadro equivalente.
+- 139 test, APK release 1,4 MB.

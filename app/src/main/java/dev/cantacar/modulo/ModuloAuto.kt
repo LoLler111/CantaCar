@@ -31,7 +31,8 @@ enum class Campo { NOME, CARBURANTE, KM, IMMATRICOLAZIONE, GAS, GAS_QUANDO, GAS_
 
 /** Errori che fermano il modulo. Targa e telaio insoliti invece si segnalano e basta. */
 enum class Errore {
-    OBBLIGATORIO, SCEGLI, DATA_NON_VALIDA, DATA_FUTURA, PRIMA_DELL_IMMATRICOLAZIONE, PIU_DEI_KM_ATTUALI, SERVE_DATA_O_KM
+    OBBLIGATORIO, SCEGLI, DATA_NON_VALIDA, DATA_FUTURA, PRIMA_DELL_IMMATRICOLAZIONE, PIU_DEI_KM_ATTUALI, SERVE_DATA_O_KM,
+    SERVE_UN_LAVORO, COSTO_NON_VALIDO, SERVE_UN_INTERVALLO
 }
 
 /**
@@ -101,16 +102,6 @@ data class ModuloAuto(
             volta.risposta != Risposta.FATTO -> null
             volta.data.isEmpty() && volta.km.isEmpty() -> Errore.SERVE_DATA_O_KM
             else -> erroreData(volta.data, data(immatricolazione), oggi) ?: erroreKm(volta.km, null)
-        }
-    }
-
-    private fun erroreData(testo: String, dal: LocalDate?, al: LocalDate?): Errore? {
-        if (testo.isEmpty()) return null
-        val data = data(testo) ?: return Errore.DATA_NON_VALIDA
-        return when {
-            al != null && data > al -> Errore.DATA_FUTURA
-            dal != null && data < dal -> Errore.PRIMA_DELL_IMMATRICOLAZIONE
-            else -> null
         }
     }
 
@@ -297,6 +288,17 @@ data class ModuloAuto(
             )
         }
 
+        /** @param dal immatricolazione dell'auto. @param al di solito oggi; `null` se la data può essere futura. */
+        fun erroreData(testo: String, dal: LocalDate?, al: LocalDate?): Errore? {
+            if (testo.isEmpty()) return null
+            val data = data(testo) ?: return Errore.DATA_NON_VALIDA
+            return when {
+                al != null && data > al -> Errore.DATA_FUTURA
+                dal != null && data < dal -> Errore.PRIMA_DELL_IMMATRICOLAZIONE
+                else -> null
+            }
+        }
+
         /** Da `14052019` a una data; `null` se incompleta o inesistente (31/02). */
         fun data(cifre: String): LocalDate? {
             if (cifre.length != 8) return null
@@ -347,7 +349,7 @@ data class ModuloAuto(
             return g
         }
 
-        private fun String.oNull(): String? = trim().ifEmpty { null }
+        internal fun String.oNull(): String? = trim().ifEmpty { null }
         private fun Boolean?.testo(): String = this?.toString().orEmpty()
     }
 }

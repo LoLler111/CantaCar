@@ -18,6 +18,9 @@ object Formati {
     /** "71.400 km", con uno spazio che non va a capo. */
     fun km(km: Int): String = String.format(Locale.ITALIAN, "%,d\u00A0km", km)
 
+    /** "1.250,90 €" */
+    fun euro(centesimi: Long): String = String.format(Locale.ITALIAN, "%,d,%02d\u00A0€", centesimi / 100, centesimi % 100)
+
     /** "20/01/2026" */
     fun breve(data: LocalDate): String =
         String.format(Locale.ROOT, "%02d/%02d/%04d", data.dayOfMonth, data.monthValue, data.year)

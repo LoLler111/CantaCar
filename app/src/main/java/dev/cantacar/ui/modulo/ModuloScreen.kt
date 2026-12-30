@@ -48,6 +48,7 @@ import dev.cantacar.ui.Testata
 import dev.cantacar.ui.TestoErrore
 import dev.cantacar.ui.TitoloSezione
 import dev.cantacar.ui.dataEKm
+import dev.cantacar.ui.minuscolo
 import dev.cantacar.ui.nome
 import dev.cantacar.ui.sigla
 import dev.cantacar.ui.tastieraSigle
@@ -177,7 +178,7 @@ private fun posizione(campo: Campo, m: ModuloAuto, nuova: Boolean): Int {
 }
 
 @Composable
-private fun ConfermaUscita(onEsci: () -> Unit, onResta: () -> Unit) {
+internal fun ConfermaUscita(onEsci: () -> Unit, onResta: () -> Unit) {
     AlertDialog(
         onDismissRequest = onResta,
         title = { Text(stringResource(R.string.modulo_annulla_titolo)) },
@@ -188,7 +189,7 @@ private fun ConfermaUscita(onEsci: () -> Unit, onResta: () -> Unit) {
 }
 
 @Composable
-private fun testo(errore: Errore?): String? = errore?.let {
+internal fun testo(errore: Errore?): String? = errore?.let {
     stringResource(
         when (it) {
             Errore.OBBLIGATORIO -> R.string.errore_obbligatorio
@@ -198,6 +199,9 @@ private fun testo(errore: Errore?): String? = errore?.let {
             Errore.PRIMA_DELL_IMMATRICOLAZIONE -> R.string.errore_prima_immatricolazione
             Errore.PIU_DEI_KM_ATTUALI -> R.string.errore_piu_km
             Errore.SERVE_DATA_O_KM -> R.string.errore_data_o_km
+            Errore.SERVE_UN_LAVORO -> R.string.errore_un_lavoro
+            Errore.COSTO_NON_VALIDO -> R.string.errore_costo
+            Errore.SERVE_UN_INTERVALLO -> R.string.errore_intervallo
         },
     )
 }
@@ -430,7 +434,7 @@ private fun UnLavoro(
         if (simile != null && volta.data.isEmpty() && volta.km.isEmpty()) {
             val (altro, quando) = simile
             TextButton(onClick = { onCambia(quando) }) {
-                val nome = stringResource(altro.nome).replaceFirstChar { it.lowercase() }
+                val nome = stringResource(altro.nome).minuscolo()
                 Text(stringResource(R.string.lavori_come_prima, nome, dataEKm(ModuloAuto.data(quando.data), quando.km.toIntOrNull())))
             }
         }

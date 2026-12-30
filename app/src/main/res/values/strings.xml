@@ -40,7 +40,7 @@
     <string name="avvertenza_piano">Intervalli indicativi: vale il libretto di manutenzione dell\'auto e dell\'impianto.</string>
 
     <!-- Quando: frasi che valgono per lavori maschili e femminili -->
-    <string name="quando_km_passati">da fare a %1$s, %2$s fa</string>
+    <string name="quando_km_passati">da fare a %1$s, %2$s\u00A0fa</string>
     <string name="quando_data_passata">da fare entro %s, scadenza passata</string>
     <string name="quando_data">entro %s</string>
     <string name="quando_data_tra">entro %1$s, tra %2$d giorni</string>
@@ -48,6 +48,7 @@
     <string name="quando_domani">entro domani</string>
     <string name="quando_km">a %1$s, mancano %2$s</string>
     <string name="quando_km_circa">a %1$s, circa %2$s</string>
+    <string name="quando_km_breve">a %s</string>
     <string name="quando_km_adesso">a %s, ci siamo</string>
     <string name="quando_km_forse">a %s: forse ci sei già, controlla i km</string>
 
@@ -58,7 +59,7 @@
     <string name="verifica_non_so_legge">Ultima volta sconosciuta. Guarda nei documenti dell\'auto: è un obbligo di legge, ogni %s.</string>
     <string name="verifica_chiedi">Chiedi in officina l\'intervallo per il tuo motore.</string>
     <string name="verifica_chiedi_distribuzione">Chiedi in officina l\'intervallo per il tuo motore: qui un numero sbagliato può romperlo.</string>
-    <string name="verifica_cartellino">Copia la scadenza dal cartellino delle bombole, in «Modifica i dati». È un obbligo di legge.</string>
+    <string name="verifica_cartellino">Copia la scadenza dal cartellino delle bombole. È un obbligo di legge.</string>
     <string name="verifica_manca_data">Manca la data dell\'ultima volta: senza, la scadenza non si può calcolare.</string>
     <string name="verifica_manca_km">Mancano i km dell\'ultima volta: senza, la scadenza non si può calcolare.</string>
     <string name="verifica_mancano_km">Mancano i km attuali dell\'auto.</string>
@@ -143,7 +144,7 @@
     <string name="errore_data_futura">Questa data deve ancora arrivare</string>
     <string name="errore_prima_immatricolazione">È prima dell\'immatricolazione dell\'auto</string>
     <string name="errore_piu_km">Sono più dei km attuali</string>
-    <string name="errore_data_o_km">Scrivi la data, i km o tutti e due. Se non li sai, scegli «Non lo so».</string>
+    <string name="errore_data_o_km">Scrivi la data, i km o tutti e due</string>
 
     <!-- Lavori -->
     <string name="lavoro_olio_motore">Olio e filtro olio</string>
@@ -165,4 +166,142 @@
     <string name="lavoro_gomme_invernali">Gomme invernali</string>
     <string name="lavoro_gomme_estive">Gomme estive</string>
     <string name="lavoro_senza_nome">Altro lavoro</string>
+    <!-- Aggiornamenti -->
+    <string name="aggiornamento_titolo">Nuova versione %s</string>
+    <string name="aggiornamento_tocca">Tocca per scaricarla dal browser (%s)</string>
+    <string name="aggiornamento_tocca_senza_peso">Tocca per scaricarla dal browser</string>
+    <string name="aggiornamento_nessun_browser">Non trovo un browser per scaricarla</string>
+
+    <!-- Azioni della fase 4 -->
+    <string name="azione_annulla">Annulla</string>
+    <string name="azione_aggiorna">Aggiorna</string>
+    <string name="azione_fatto">Fatto</string>
+    <string name="azione_segna_fatto">Segna un lavoro fatto</string>
+    <string name="azione_modifica">Modifica</string>
+    <string name="azione_elimina">Elimina</string>
+    <string name="azione_archivia">Metti in archivio</string>
+    <string name="azione_aggiungi_lavoro">Aggiungi un lavoro</string>
+    <string name="azione_archivio">Archivio e cestino</string>
+
+    <!-- Aggiorna i km -->
+    <string name="km_titolo">Quanti km ha adesso?</string>
+    <string name="km_ultima">Ultima lettura: %1$s, %2$s.</string>
+    <string name="km_stima">Oggi dovrebbero essere circa %s.</string>
+    <string name="km_contrasto">%1$s l\'auto aveva già %2$s. Se il numero nuovo è giusto, salvalo lo stesso.</string>
+    <string name="km_contrasto_intervento">Quel numero viene da un lavoro nello storico: se è sbagliato, correggilo lì.</string>
+    <string name="km_salva_stesso">Salva lo stesso</string>
+    <string name="km_elimina_lettura">Elimina la lettura sbagliata</string>
+    <string name="km_salvati">Km aggiornati</string>
+
+    <!-- Lavoro fatto -->
+    <string name="fatto_titolo">Lavoro fatto</string>
+    <string name="fatto_modifica">Modifica il lavoro</string>
+    <string name="fatto_cosa">Cosa hai fatto?</string>
+    <string name="fatto_altro">Altro, per esempio due gomme anteriori</string>
+    <string name="fatto_se_vuoi">Se vuoi</string>
+    <string name="fatto_costo">Costo in euro</string>
+    <string name="fatto_officina">Officina</string>
+    <string name="fatto_nota">Nota</string>
+    <string name="fatto_contrasto">%1$s l\'auto aveva %2$s: i km non tornano. Se è giusto così, premi ancora «Salva».</string>
+    <string name="fatto_servono_km">Senza i km non posso dirti la prossima volta per: %s. Scrivili, oppure premi ancora «Salva».</string>
+    <string name="fatto_salvato">Lavoro segnato</string>
+    <string name="fatto_eliminato">Lavoro eliminato</string>
+
+    <!-- Un lavoro da vicino -->
+    <string name="lavoro_prossima">Prossima volta</string>
+    <string name="lavoro_mancano">Mancano %s</string>
+    <string name="lavoro_passati">Superati di %s</string>
+    <string name="lavoro_stima">%1$s: circa %2$s.</string>
+    <string name="lavoro_stima_media">%1$s: circa %2$s, con i tuoi %3$d km al giorno.</string>
+    <string name="lavoro_oppure_km">Oppure a %s, se ci arrivi prima.</string>
+    <string name="lavoro_oppure_data">Oppure entro %s, se arriva prima.</string>
+    <string name="lavoro_scaduto_da">Scadenza passata.</string>
+    <plurals name="lavoro_tra_giorni">
+        <item quantity="one">Manca %d giorno.</item>
+        <item quantity="many">Mancano %d giorni.</item>
+        <item quantity="other">Mancano %d giorni.</item>
+    </plurals>
+    <string name="lavoro_scade_oggi">Scade oggi.</string>
+    <string name="lavoro_calcolo">Come si calcola</string>
+    <string name="calcolo_ultima">Ultima volta: %1$s. Poi ogni %2$s.</string>
+    <string name="calcolo_mai_auto">Mai fatto: si conta dall\'inizio dell\'auto, ogni %s.</string>
+    <string name="calcolo_mai_impianto">Mai fatto: si conta dal montaggio dell\'impianto, ogni %s.</string>
+    <string name="calcolo_mai_impianto_da">Mai fatto: si conta dal montaggio dell\'impianto (%1$s), ogni %2$s.</string>
+    <string name="calcolo_prima_revisione">La prima è 4 anni dopo l\'immatricolazione, poi ogni %s. Vale fino alla fine del mese.</string>
+    <string name="calcolo_revisione">Ultima volta: %1$s. Poi ogni %2$s, fino alla fine del mese.</string>
+    <string name="calcolo_serbatoio">Ogni %s, dal collaudo o dall\'immatricolazione se l\'impianto è di fabbrica.</string>
+    <string name="calcolo_data">È la data che hai scritto tu.</string>
+    <string name="calcolo_data_ripete">Si ripete sempre nello stesso giorno, ogni %s.</string>
+    <string name="lavoro_ogni">Ogni %s</string>
+    <string name="lavoro_nessun_intervallo">Nessun intervallo</string>
+    <string name="lavoro_nessuna_data">Nessuna scadenza</string>
+    <string name="origine_generico">Valore generico, indicativo</string>
+    <string name="origine_legge">Obbligo di legge</string>
+    <string name="origine_utente">Scritto da te</string>
+    <string name="origine_casa">Piano della casa</string>
+    <string name="lavoro_torna_generico">Torna al valore generico</string>
+    <string name="lavoro_segui">Segui questo lavoro</string>
+    <string name="lavoro_segui_no">Non lo vedi più nella scheda. Lo storico resta.</string>
+    <string name="lavoro_mai_fatto">Non è mai stato fatto</string>
+    <string name="lavoro_mai_salvato">Si conta dall\'inizio</string>
+    <string name="lavoro_precedenti">Volte precedenti</string>
+    <string name="lavoro_elimina">Elimina questo lavoro</string>
+    <string name="lavoro_eliminato">Lavoro tolto dal piano</string>
+
+    <!-- Intervallo e lavori personali -->
+    <string name="voce_intervallo">Ogni quanto</string>
+    <string name="voce_nuova">Nuovo lavoro</string>
+    <string name="voce_cosa">Cosa vuoi ricordare?</string>
+    <string name="voce_assicurazione">Assicurazione</string>
+    <string name="voce_bollo">Bollo</string>
+    <string name="voce_altro">Altro</string>
+    <string name="voce_nome">Nome del lavoro</string>
+    <string name="voce_ogni_km">Ogni quanti km</string>
+    <string name="voce_ogni_mesi">Ogni quanti mesi</string>
+    <string name="voce_data">Prossima scadenza</string>
+    <string name="voce_data_aiuto">Se c\'è una data fissa. Con i mesi si ripete sempre in quel giorno.</string>
+    <string name="voce_data_gomme">Si ripete ogni anno in questo giorno.</string>
+    <string name="voce_spiega">Bastano i km o i mesi. Con tutti e due vale quello che arriva prima.</string>
+    <string name="voce_spiega_officina">Scrivi il numero che trovi nel libretto di manutenzione o che ti dà l\'officina per il tuo motore.</string>
+
+    <!-- Storico -->
+    <string name="storico_titolo">Storico</string>
+    <string name="storico_vuoto">Qui trovi i lavori segnati con «Fatto», con il totale speso ogni anno.</string>
+    <string name="storico_senza_data">Senza data</string>
+    <string name="storico_montaggio_gpl">Montaggio impianto GPL</string>
+    <string name="storico_montaggio_metano">Montaggio impianto metano</string>
+    <string name="storico_montaggio_altro">Montaggio</string>
+
+    <!-- Lavori non seguiti -->
+    <string name="non_seguiti_titolo">Lavori che non segui</string>
+    <string name="non_seguiti_testo">Riaccendi quelli che vuoi rivedere nella scheda.</string>
+
+    <!-- Archivio e cestino -->
+    <string name="archivio_sezione">In archivio</string>
+    <string name="archivio_testo">Lo storico resta, le scadenze non si seguono più.</string>
+    <string name="cestino_sezione">Cestino</string>
+    <string name="cestino_testo">Dopo 30 giorni le auto si eliminano per sempre.</string>
+    <string name="archivio_vuoto">Non c\'è niente in archivio né nel cestino.</string>
+    <string name="archivio_rimetti">Rimetti nel garage</string>
+    <string name="cestino_ripristina">Ripristina</string>
+    <string name="cestino_per_sempre">Elimina per sempre</string>
+    <string name="cestino_domanda">Eliminare %s per sempre?</string>
+    <string name="cestino_domanda_testo">Si perdono anche km, scadenze e storico. Non si può annullare.</string>
+    <plurals name="cestino_giorni">
+        <item quantity="one">Ancora %d giorno</item>
+        <item quantity="many">Ancora %d giorni</item>
+        <item quantity="other">Ancora %d giorni</item>
+    </plurals>
+    <string name="auto_archiviata">%s è in archivio</string>
+    <string name="auto_cestinata">%s è nel cestino</string>
+
+    <string name="verifica_so_ora">Lo so ora</string>
+    <string name="verifica_fatto_oggi">Fatto oggi</string>
+    <string name="verifica_scrivi_intervallo">Scrivi l\'intervallo</string>
+    <string name="verifica_scrivi_scadenza">Scrivi la scadenza</string>
+    <string name="verifica_nuova_data">La scadenza è stata rispettata: scrivi quella nuova, o smetti di seguire questo lavoro.</string>
+
+    <string name="errore_un_lavoro">Scegli almeno un lavoro o scrivi cosa hai fatto</string>
+    <string name="errore_costo">Scrivi solo l\'importo, per esempio 145,00</string>
+    <string name="errore_intervallo">Scrivi ogni quanti km, ogni quanti mesi o la data</string>
 </resources>

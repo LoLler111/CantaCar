@@ -125,15 +125,19 @@ object GarageJson {
             val componenti = principali.filter { it.id !in salvati } +
                 salvati.values.map { c -> if (c.id in idPrincipali) principali.first { it.id == c.id } else c }
             val componentiPerId = componenti.associateBy { it.id }
+            val eliminati = eliminati(root)
 
             return Garage(
                 auto = auto,
                 letture = lista(root, "letture", ::lettura).diAuto(idAuto) { it.autoId },
                 componenti = componenti,
                 // Una voce senza il suo componente non ha una partenza affidabile: non si riattacca ad altro.
-                voci = lista(root, "voci", ::voce).tieni { componentiPerId[it.componenteId]?.autoId == it.autoId },
+                // Se l'impianto l'ha tolto l'utente, la voce resta (spenta) perché dà il nome allo storico.
+                voci = lista(root, "voci", ::voce).tieni {
+                    componentiPerId[it.componenteId]?.autoId == it.autoId || (it.componenteId in eliminati && it.autoId in idAuto)
+                },
                 interventi = lista(root, "interventi", ::intervento).diAuto(idAuto) { it.autoId },
-                eliminati = eliminati(root),
+                eliminati = eliminati,
             )
         }
 

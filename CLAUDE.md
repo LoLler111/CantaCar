@@ -65,6 +65,9 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
 - Ogni elemento ha anche `updatedAt`: con `eliminati` serve alla sincronizzazione.
 - GPL e metano sono sempre un componente, anche di fabbrica (inizio: immatricolazione, km 0).
 - "Fatto" non è uno stato: è un intervento.
+- Assicurazione, bollo e simili sono voci con `tipoLavoro` = `personale`, mai unite tra loro.
+- Un impianto tolto lascia le sue voci spente: danno il nome allo storico. Eliminata per sempre un'auto,
+  in `eliminati` resta solo il suo id.
 - Obbligatori per creare un'auto: nome, carburante, km attuali. Il resto si completa dopo.
 - Ogni auto ha un componente `auto` (inizio: immatricolazione, km 0). GPL, metano, un motore o una
   batteria sostituiti sono altri componenti con il loro inizio.
@@ -100,7 +103,10 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
 15. Ordine: scaduti, in scadenza, altri per data stimata; "da verificare" in fondo, contati.
 16. Legge con "non lo so": vale la prima scadenza (4 anni, 10 anni) solo se non è ancora passata.
 17. "Mai fatto" per le candele parte dall'auto, anche con il GPL; per i lavori dell'impianto, dal montaggio.
-18. I km di un vecchio intervento non completano mai quello nuovo.
+18. I km di un vecchio intervento non completano mai quello nuovo, nemmeno se di uno dei due manca la data.
+    «Fatto» senza km su un lavoro che va solo a km avvisa prima di salvare.
+19. Una data scritta dall'utente senza ripetizione, una volta rispettata (fatto negli ultimi 6 mesi o dopo),
+    chiede quella nuova.
 
 Il codice è in `calcolo/`. I codici dei lavori (`Lavoro.codice`) sono salvati nei dati: non cambiano mai.
 
@@ -195,7 +201,8 @@ Rosso solo per ciò che è scaduto.
 1. Scheletro, tema, icona, modello dati e salvataggio JSON.
 2. Calcolo delle scadenze con tutti i test, senza interfaccia.
 3. Auto inserite a mano, domande iniziali, moduli GPL e metano, elenco scadenze.
-4. Interventi: "Fatto", storico, modifica degli intervalli, aggiornamento km, controllo aggiornamenti.
+4. Interventi: "Fatto", storico, modifica degli intervalli, aggiornamento km, controllo aggiornamenti,
+   lavori personali, archivio e cestino.
 5. Backup, ripristino, invito all'avvio, sincronizzazione.
 6. Stima dei km e notifiche.
 7. OCR del libretto.

@@ -25,6 +25,9 @@ enum class Motivo {
     /** Si sa che è stato fatto, ma non la data o i km che servono al conto. */
     MANCA_LA_PARTENZA,
 
+    /** La data scritta dall'utente è stata rispettata e non si ripete: serve quella nuova. */
+    SERVE_NUOVA_DATA,
+
     /** Scade a km e l'auto non ha nessuna lettura. */
     MANCANO_I_KM,
 }
@@ -61,6 +64,15 @@ data class Scadenza(
     val dataPrevista: LocalDate? get() = listOfNotNull(data, dataStimata).minOrNull()
 }
 
+/** Lo stesso lavoro in due moduli (candele: benzina e GPL) è un lavoro solo; quelli personali restano separati. */
+val Voce.chiave: String get() = if (tipoLavoro == Lavoro.PERSONALE) id else tipoLavoro
+
+/** Gli interventi che valgono per il lavoro di [voce], anche se segnati su una voce spenta o di un altro modulo. */
+fun Garage.interventiDi(voce: Voce): List<Intervento> {
+    val id = voci.filter { it.autoId == voce.autoId && it.chiave == voce.chiave }.mapTo(HashSet()) { it.id }
+    return interventi.filter { i -> i.autoId == voce.autoId && i.voci.any { it in id } }
+}
+
 /** "In scadenza" da qui in poi (scelta dell'utente del 30/12/2026). */
 const val SOGLIA_GIORNI = 30L
 const val SOGLIA_KM = 1_000
@@ -74,8 +86,7 @@ fun Garage.scadenze(autoId: String, oggi: LocalDate): List<Scadenza> {
     val calcolo = Calcolo(this, autoId, oggi)
     return voci
         .filter { it.autoId == autoId && it.attiva }
-        // Lo stesso lavoro in due moduli è un lavoro solo; quelli personali restano separati.
-        .groupBy { if (it.tipoLavoro == Lavoro.PERSONALE) it.id else it.tipoLavoro }
+        .groupBy { it.chiave }
         .values.map(calcolo::scadenza)
         .sortedWith(
             compareBy<Scadenza> { it.stato }
@@ -111,7 +122,11 @@ private class Calcolo(private val garage: Garage, private val autoId: String, pr
         }.minOrNull()
 
         if (km == null && data == null) {
-            val motivo = if (partenza == null) Motivo.NON_LO_SO else Motivo.MANCA_LA_PARTENZA
+            val motivo = when {
+                usate.any { it.scadenzaFissa != null } -> Motivo.SERVE_NUOVA_DATA
+                partenza == null -> Motivo.NON_LO_SO
+                else -> Motivo.MANCA_LA_PARTENZA
+            }
             return Scadenza(voce, voci, Stato.DA_VERIFICARE, motivo, partenza)
         }
         if (data == null && stima == null) {
@@ -174,8 +189,10 @@ private class Calcolo(private val garage: Garage, private val autoId: String, pr
      * Data fissa, che con [ogniMesi] si ripete sempre nello stesso giorno. Dopo un lavoro fatto vale la
      * prima data lontana almeno mezzo periodo: farlo un po' prima o un po' dopo non sposta la successiva.
      */
-    private fun fissa(prima: LocalDate, ogniMesi: Int?, ultima: LocalDate?): LocalDate {
-        if (ogniMesi == null || ultima == null) return prima
+    private fun fissa(prima: LocalDate, ogniMesi: Int?, ultima: LocalDate?): LocalDate? {
+        if (ultima == null) return prima
+        // Senza ripetizione: fatto negli ultimi 6 mesi prima della data (o dopo) vuol dire rispettata.
+        if (ogniMesi == null) return prima.takeIf { ultima < it.minusMonths(6) }
         val minima = ultima.plusMonths(ogniMesi / 2L)
         if (prima >= minima) return prima
         val periodi = ChronoUnit.MONTHS.between(prima, minima) / ogniMesi
@@ -185,21 +202,10 @@ private class Calcolo(private val garage: Garage, private val autoId: String, pr
     /** Ultimo intervento; se "mai fatto", l'inizio del componente; se "non lo so", niente. */
     private fun partenza(voci: List<Voce>, lavoro: Lavoro?): Partenza? {
         val inizio = inizio(voci, lavoro)
-        val (validi, vecchi) = interventi(voci).partition { inizio == null || !precede(it, inizio) }
+        val (validi, vecchi) = garage.interventiDi(voci.first()).partition { inizio == null || !precede(it, inizio) }
         return ultimo(validi)
             // Lavori fatti sull'impianto precedente: su quello nuovo si riparte dal montaggio.
             ?: inizio?.takeIf { vecchi.isNotEmpty() || voci.any { it.statoIniziale == StatoIniziale.MAI_FATTO } }
-    }
-
-    /** Un intervento vale per tutte le voci dello stesso lavoro, anche per quelle non più attive. */
-    private fun interventi(voci: List<Voce>): List<Intervento> {
-        val tipo = voci.first().tipoLavoro
-        val id = if (tipo == Lavoro.PERSONALE) {
-            voci.map { it.id }
-        } else {
-            garage.voci.filter { it.autoId == autoId && it.tipoLavoro == tipo }.map { it.id }
-        }.toSet()
-        return garage.interventi.filter { i -> i.autoId == autoId && i.voci.any { it in id } }
     }
 
     private fun inizio(voci: List<Voce>, lavoro: Lavoro?): Partenza? {
@@ -228,11 +234,13 @@ private class Calcolo(private val garage: Garage, private val autoId: String, pr
             perData == null -> Partenza(null, perKm!!.km, daIntervento = true)
             // Con le date si sa qual è l'ultimo, anche se gli mancano i km: quelli di prima non valgono.
             perKm == null || perKm.data != null -> Partenza(perData.data, perData.km, daIntervento = true)
-            // perKm non ha la data: è successivo se ha più km, altrimenti non si può sapere e si
-            // prende il meglio di tutti e due.
+            // perKm non ha la data: è successivo se ha più km.
             perData.km != null && perData.km >= perKm.km!! -> Partenza(perData.data, perData.km, daIntervento = true)
             perData.km != null -> Partenza(null, perKm.km, daIntervento = true)
-            else -> Partenza(perData.data, perKm.km, daIntervento = true)
+            // L'altro non ha i km: perKm è successivo solo se lo dimostra una lettura. Nel dubbio vale quello
+            // con la data, senza km: quelli di un altro intervento non lo completano mai.
+            garage.lettureDi(autoId).any { it.data >= perData.data!! && it.km < perKm.km!! } -> Partenza(null, perKm.km, daIntervento = true)
+            else -> Partenza(perData.data, null, daIntervento = true)
         }
     }
 

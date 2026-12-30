@@ -32,8 +32,8 @@ import java.time.LocalDate
 
 /** Prima auto: si parte da qui. */
 @Composable
-fun BenvenutoScreen(onAggiungi: () -> Unit) {
-    Schermata(testata = { Testata(stringResource(R.string.app_name)) }) {
+fun BenvenutoScreen(onAggiungi: () -> Unit, onArchivio: (() -> Unit)?, avviso: @Composable () -> Unit) {
+    Schermata(testata = { Testata(stringResource(R.string.app_name)) }, avviso = avviso) {
         item {
             Riquadro {
                 Column(
@@ -53,12 +53,21 @@ fun BenvenutoScreen(onAggiungi: () -> Unit) {
                 }
             }
         }
+        if (onArchivio != null) item { RigaApri(stringResource(R.string.azione_archivio), onArchivio) }
     }
 }
 
 /** Due o più auto: prima quella con il lavoro più urgente. */
 @Composable
-fun GarageScreen(garage: Garage, auto: List<Auto>, oggi: LocalDate, onAuto: (String) -> Unit, onAggiungi: () -> Unit) {
+fun GarageScreen(
+    garage: Garage,
+    auto: List<Auto>,
+    oggi: LocalDate,
+    onAuto: (String) -> Unit,
+    onAggiungi: () -> Unit,
+    onArchivio: (() -> Unit)?,
+    avviso: @Composable () -> Unit,
+) {
     val righe = remember(garage, oggi) {
         auto.map { it to garage.scadenze(it.id, oggi) }.sortedWith(
             compareBy<Pair<Auto, List<Scadenza>>, Stato?>(nullsLast()) { it.second.firstOrNull()?.stato }
@@ -66,11 +75,12 @@ fun GarageScreen(garage: Garage, auto: List<Auto>, oggi: LocalDate, onAuto: (Str
                 .thenBy { it.first.nome.lowercase() },
         )
     }
-    Schermata(testata = { Testata(stringResource(R.string.app_name)) }) {
+    Schermata(testata = { Testata(stringResource(R.string.app_name)) }, avviso = avviso) {
         items(righe, key = { it.first.id }) { (auto, scadenze) ->
             RigaAuto(auto, garage.ultimaLettura(auto.id)?.km, scadenze, oggi) { onAuto(auto.id) }
         }
         item { PulsanteGrande(stringResource(R.string.azione_aggiungi_auto), onAggiungi, secondario = true) }
+        if (onArchivio != null) item { RigaApri(stringResource(R.string.azione_archivio), onArchivio) }
     }
 }
 
@@ -103,5 +113,5 @@ private fun RigaAuto(auto: Auto, km: Int?, scadenze: List<Scadenza>, oggi: Local
 
 private fun Resources.prossimo(s: Scadenza?, oggi: LocalDate): String {
     if (s == null) return getString(R.string.garage_da_verificare)
-    return getString(R.string.garage_prossimo, nome(s.voce).replaceFirstChar { it.lowercase() }, quando(s, oggi))
+    return getString(R.string.garage_prossimo, nome(s.voce).minuscolo(), quando(s, oggi))
 }
