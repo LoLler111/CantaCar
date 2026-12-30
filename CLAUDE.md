@@ -57,7 +57,7 @@ Auto        id, nome, carburante (benzina | diesel | ibrida | elettrica | altro)
 Lettura     id, autoId, data, km, origine (mano | foto | intervento)
 Componente  id, autoId, tipo (auto | gpl | metano | altro), nome?, dataInizio?, kmInizio?
 Voce        id, autoId, componenteId, tipoLavoro, nome?, ogniKm?, ogniMesi?, scadenzaFissa?,
-            giornoAnnuale?, origine (generico | utente | casa), attiva, promemoriaSenzaIntervallo,
+            origine (generico | utente | casa), attiva, promemoriaSenzaIntervallo,
             statoIniziale (mai fatto | non lo so)
 Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, officina?, nota?, foto?
 ```
@@ -94,8 +94,14 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
 11. Un "Fatto" chiude tutte le voci dello stesso `tipoLavoro`; con due intervalli dell'utente vale il più corto.
 12. Revisione: 48 mesi dall'immatricolazione, poi 24 dall'ultima, sempre a fine mese.
 13. Serbatoio GPL: 120 mesi dal collaudo, o dall'immatricolazione se di fabbrica; se sostituito riparte.
-14. `giornoAnnuale`: dopo un intervento vale la prima data che dista almeno 6 mesi.
+14. `scadenzaFissa` + `ogniMesi` = si ripete sempre in quel giorno (gomme, assicurazione). Dopo un
+    intervento vale la prima data lontana almeno mezzo periodo.
 15. Ordine: scaduti, in scadenza, altri per data stimata; "da verificare" in fondo, contati.
+16. Legge con "non lo so": vale la prima scadenza (4 anni, 10 anni) solo se non è ancora passata.
+17. "Mai fatto" per le candele parte dall'auto, anche con il GPL; per i lavori dell'impianto, dal montaggio.
+18. I km di un vecchio intervento non completano mai quello nuovo.
+
+Il codice è in `calcolo/`. I codici dei lavori (`Lavoro.codice`) sono salvati nei dati: non cambiano mai.
 
 Casi di test minimi:
 

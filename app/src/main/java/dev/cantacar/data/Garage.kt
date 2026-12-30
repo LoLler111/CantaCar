@@ -1,7 +1,6 @@
 package dev.cantacar.data
 
 import java.time.LocalDate
-import java.time.MonthDay
 import java.util.UUID
 
 /** Un valore salvato nel JSON con un codice fisso: rinominare la costante Kotlin non cambia i dati. */
@@ -19,7 +18,11 @@ enum class Cambio(override val codice: String) : Codificato {
 }
 
 enum class OrigineLettura(override val codice: String) : Codificato {
-    MANO("mano"), FOTO("foto"), INTERVENTO("intervento")
+    MANO("mano"),
+    FOTO("foto"),
+
+    /** Ricavata da un [Intervento] con data e km (vedi [Garage.lettureDi]): non si salva. */
+    INTERVENTO("intervento"),
 }
 
 enum class TipoComponente(override val codice: String) : Codificato {
@@ -103,10 +106,11 @@ data class Voce(
     val nome: String? = null,
     val ogniKm: Int? = null,
     val ogniMesi: Int? = null,
-    /** Data letta da un documento: bollo, assicurazione, bombole. */
+    /**
+     * Data che non dipende da quando si è fatto il lavoro: bombole, assicurazione, cambio gomme. Con
+     * [ogniMesi] si ripete sempre in quel giorno.
+     */
     val scadenzaFissa: LocalDate? = null,
-    /** Stesso giorno ogni anno, es. cambio gomme stagionale. */
-    val giornoAnnuale: MonthDay? = null,
     val origine: OrigineIntervallo = OrigineIntervallo.GENERICO,
     val attiva: Boolean = true,
     /** "Chiedi in officina l'intervallo per il tuo motore". */
@@ -156,9 +160,29 @@ data class Garage(
     fun con(voce: Voce): Garage = copy(voci = voci.con(voce))
     fun con(intervento: Intervento): Garage = copy(interventi = interventi.con(intervento))
 
-    /** L'ultima per data, non per ordine di inserimento; nello stesso giorno, quella con più km. */
-    fun ultimaLettura(autoId: String): Lettura? =
-        letture.filter { it.autoId == autoId }.maxWithOrNull(compareBy({ it.data }, { it.km }))
+    /**
+     * Le letture dell'auto in ordine di data, non di inserimento. Comprende i km scritti negli
+     * interventi: ricavarli qui invece di salvarli due volte li tiene sempre uguali.
+     */
+    fun lettureDi(autoId: String): List<Lettura> {
+        val daInterventi = interventi.mapNotNull { i ->
+            if (i.autoId != autoId || i.data == null || i.km == null) return@mapNotNull null
+            Lettura(i.id, autoId, i.data, i.km, OrigineLettura.INTERVENTO, i.updatedAt)
+        }
+        return (letture.filter { it.autoId == autoId } + daInterventi).sortedWith(compareBy({ it.data }, { it.km }))
+    }
+
+    /** L'ultima per data; nello stesso giorno, quella con più km. */
+    fun ultimaLettura(autoId: String): Lettura? = lettureDi(autoId).lastOrNull()
+
+    /**
+     * La lettura che contraddice [km] in [data]: una precedente più alta o una successiva più bassa.
+     * Non è per forza un errore (quadro sostituito): si segnala e si chiede conferma.
+     */
+    fun letturaInContrasto(autoId: String, data: LocalDate, km: Int): Lettura? {
+        val (prima, dopo) = lettureDi(autoId).partition { it.data <= data }
+        return prima.filter { it.km > km }.maxByOrNull { it.km } ?: dopo.filter { it.km < km }.minByOrNull { it.km }
+    }
 
     companion object {
         fun nuovoId(): String = UUID.randomUUID().toString()

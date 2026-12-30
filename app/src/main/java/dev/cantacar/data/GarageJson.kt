@@ -5,7 +5,6 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.time.DateTimeException
 import java.time.LocalDate
-import java.time.MonthDay
 
 /**
  * Lettura e scrittura dei dati con `org.json` del framework (nessuna dipendenza). Lo stesso formato
@@ -92,7 +91,6 @@ object GarageJson {
         .put("ogniKm", v.ogniKm)
         .put("ogniMesi", v.ogniMesi)
         .put("scadenzaFissa", v.scadenzaFissa?.toString())
-        .put("giornoAnnuale", v.giornoAnnuale?.toString())
         .put("origine", v.origine.codice)
         .put("attiva", false.takeIf { !v.attiva })
         .put("promemoriaSenzaIntervallo", true.takeIf { v.promemoriaSenzaIntervallo })
@@ -193,7 +191,6 @@ object GarageJson {
                 ogniKm = o.intero("ogniKm", min = 1),
                 ogniMesi = o.intero("ogniMesi", min = 1),
                 scadenzaFissa = o.data("scadenzaFissa"),
-                giornoAnnuale = o.valore("giornoAnnuale") { MonthDay.parse(it) },
                 // Nel dubbio il valore è dell'utente: così nessun piano futuro lo sostituisce.
                 origine = o.codice("origine", OrigineIntervallo.entries) ?: OrigineIntervallo.UTENTE,
                 attiva = o.optBoolean("attiva", true),

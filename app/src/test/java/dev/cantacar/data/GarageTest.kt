@@ -38,4 +38,27 @@ class GarageTest {
         assertEquals("1", garage.ultimaLettura("a")?.id)
         assertNull(garage.ultimaLettura("c"))
     }
+
+    @Test
+    fun iKmDiUnInterventoValgonoComeLettura() {
+        val garage = Garage()
+            .con(Lettura("1", "a", LocalDate.of(2026, 12, 1), 70_000))
+            .con(Intervento("i", "a", LocalDate.of(2026, 12, 28), 71_400))
+            .con(Intervento("senzaKm", "a", LocalDate.of(2026, 12, 29)))
+        assertEquals(listOf(70_000, 71_400), garage.lettureDi("a").map { it.km })
+        assertEquals(OrigineLettura.INTERVENTO, garage.ultimaLettura("a")?.origine)
+    }
+
+    @Test
+    fun unaLetturaPiuBassaDellaPrecedenteSiSegnala() {
+        val garage = Garage()
+            .con(Lettura("1", "a", LocalDate.of(2026, 1, 20), 62_800))
+            .con(Lettura("2", "a", LocalDate.of(2026, 12, 28), 71_400))
+        val oggi = LocalDate.of(2026, 12, 30)
+        assertEquals("2", garage.letturaInContrasto("a", oggi, 7_150)?.id)
+        assertNull(garage.letturaInContrasto("a", oggi, 71_450))
+        // Un vecchio lavoro aggiunto dopo non è un errore: conta la data, non l'ordine.
+        assertNull(garage.letturaInContrasto("a", LocalDate.of(2025, 7, 22), 58_000))
+        assertEquals("1", garage.letturaInContrasto("a", LocalDate.of(2025, 7, 22), 65_000)?.id)
+    }
 }

@@ -1,7 +1,6 @@
 package dev.cantacar.data
 
 import java.time.LocalDate
-import java.time.MonthDay
 
 /** Lo stesso garage di `compat/v0.1.0-garage.json`: usa tutti i campi. Dati inventati. */
 internal object Esempi {
@@ -26,7 +25,7 @@ internal object Esempi {
             Voce("v1", "a1", "g1", "filtri_gpl", ogniKm = 15_000, statoIniziale = StatoIniziale.MAI_FATTO, updatedAt = T),
             Voce("v2", "a1", "a1-auto", "distribuzione", promemoriaSenzaIntervallo = true, updatedAt = T),
             Voce(
-                "v3", "a1", "a1-auto", "gomme_invernali", giornoAnnuale = MonthDay.of(11, 15),
+                "v3", "a1", "a1-auto", "gomme_invernali", ogniMesi = 12, scadenzaFissa = LocalDate.of(2027, 11, 15),
                 origine = OrigineIntervallo.UTENTE, attiva = false, updatedAt = T,
             ),
             Voce(
