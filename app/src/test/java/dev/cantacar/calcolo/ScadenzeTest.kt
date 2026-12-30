@@ -343,6 +343,16 @@ class ScadenzeTest {
     }
 
     @Test
+    fun inScadenzaPerIKmAncheSenzaUnaStima() {
+        // Fatto a 62.800 km venti giorni fa: mancano 500 km, mentre la data è lontana.
+        val vicino = garage(km = 77_300)
+            .fatto(Lavoro.OLIO_MOTORE, "2026-12-10", 62_800).scadenza(Lavoro.OLIO_MOTORE)
+        assertNull(vicino.dataStimata)
+        assertEquals(Stato.IN_SCADENZA, vicino.stato)
+        assertTrue(vicino.vinconoIKm)
+    }
+
+    @Test
     fun superatoSoloInStimaNonEScaduto() {
         // 25 km al giorno: a metà aprile la stima passa i 73.000, ma l'ultima lettura no.
         val g = garage(gpl = true).con(Lettura("x", "a", data("2026-01-20"), 62_800)).fatto(Lavoro.FILTRI_GPL, km = 58_000)

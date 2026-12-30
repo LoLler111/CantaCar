@@ -126,14 +126,14 @@ private class Calcolo(private val garage: Garage, private val autoId: String, pr
         // Scaduto solo con una lettura vera o una data passata, mai per una stima.
         val kmScaduti = kmMancanti != null && kmMancanti < 0
         val dataScaduta = giorniMancanti != null && giorniMancanti < 0
-        val vicino = (kmStimatiMancanti != null && kmStimatiMancanti <= SOGLIA_KM) ||
-            (giorniMancanti != null && giorniMancanti <= SOGLIA_GIORNI)
+        val kmVicini = kmStimatiMancanti != null && kmStimatiMancanti <= SOGLIA_KM
+        val dataVicina = giorniMancanti != null && giorniMancanti <= SOGLIA_GIORNI
         return Scadenza(
             voce = voce,
             voci = voci,
             stato = when {
                 kmScaduti || dataScaduta -> Stato.SCADUTO
-                vicino -> Stato.IN_SCADENZA
+                kmVicini || dataVicina -> Stato.IN_SCADENZA
                 else -> Stato.IN_ORDINE
             },
             partenza = partenza,
@@ -144,6 +144,7 @@ private class Calcolo(private val garage: Garage, private val autoId: String, pr
                 km == null -> false
                 data == null -> true
                 kmScaduti != dataScaduta -> kmScaduti
+                kmVicini != dataVicina -> kmVicini
                 else -> dataStimata != null && dataStimata < data
             },
             kmMancanti = kmMancanti,

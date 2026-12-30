@@ -1,123 +1,107 @@
 package dev.cantacar.ui
 
+import android.content.res.Resources
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.cantacar.R
+import dev.cantacar.calcolo.Scadenza
+import dev.cantacar.calcolo.Stato
+import dev.cantacar.calcolo.scadenze
 import dev.cantacar.data.Auto
 import dev.cantacar.data.Garage
+import java.time.LocalDate
 
-/**
- * Elenco delle auto. Nella fase 1 mostra solo nome e km; scadenze e inserimento arrivano con la fase 3.
- *
- * @param garage `null` finché i dati non sono stati letti.
- * @param onAggiungiProva solo nelle build di debug.
- */
+/** Prima auto: si parte da qui. */
 @Composable
-fun GarageScreen(garage: Garage?, onAggiungiProva: (() -> Unit)?) {
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Column {
-            Header()
-            if (garage == null) return@Column
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 16.dp,
-                    bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (garage.auto.isEmpty()) item { Vuoto() }
-                items(garage.auto, key = { it.id }) { auto -> RigaAuto(auto, garage.ultimaLettura(auto.id)?.km) }
-                if (onAggiungiProva != null) {
-                    item {
-                        FilledTonalButton(onClick = onAggiungiProva, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.debug_add_car))
-                        }
-                    }
+fun BenvenutoScreen(onAggiungi: () -> Unit) {
+    Schermata(testata = { Testata(stringResource(R.string.app_name)) }) {
+        item {
+            Riquadro {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(132.dp))
+                    Text(stringResource(R.string.benvenuto_titolo), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                    Text(
+                        stringResource(R.string.benvenuto_testo),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    PulsanteGrande(stringResource(R.string.azione_aggiungi_auto), onAggiungi)
                 }
             }
         }
     }
 }
 
+/** Due o più auto: prima quella con il lavoro più urgente. */
 @Composable
-private fun Header() {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-            .background(headerColor)
-            .statusBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
-    ) {
-        Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(68.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = stringResource(R.string.app_name),
-            style = TextStyle(fontFamily = TitleFont, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 38.sp),
-            color = Color.White,
+fun GarageScreen(garage: Garage, auto: List<Auto>, oggi: LocalDate, onAuto: (String) -> Unit, onAggiungi: () -> Unit) {
+    val righe = remember(garage, oggi) {
+        auto.map { it to garage.scadenze(it.id, oggi) }.sortedWith(
+            compareBy<Pair<Auto, List<Scadenza>>, Stato?>(nullsLast()) { it.second.firstOrNull()?.stato }
+                .thenBy(nullsLast()) { it.second.firstOrNull()?.dataPrevista }
+                .thenBy { it.first.nome.lowercase() },
         )
+    }
+    Schermata(testata = { Testata(stringResource(R.string.app_name)) }) {
+        items(righe, key = { it.first.id }) { (auto, scadenze) ->
+            RigaAuto(auto, garage.ultimaLettura(auto.id)?.km, scadenze, oggi) { onAuto(auto.id) }
+        }
+        item { PulsanteGrande(stringResource(R.string.azione_aggiungi_auto), onAggiungi, secondario = true) }
     }
 }
 
 @Composable
-private fun RigaAuto(auto: Auto, km: Int?) {
-    Surface(color = cardColor, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(auto.nome, style = MaterialTheme.typography.titleLarge)
-            if (km != null) {
-                Text(
-                    stringResource(R.string.km, km),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+private fun RigaAuto(auto: Auto, km: Int?, scadenze: List<Scadenza>, oggi: LocalDate, onClick: () -> Unit) {
+    val res = LocalResources.current
+    val urgenti = scadenze.count { it.stato == Stato.SCADUTO || it.stato == Stato.IN_SCADENZA }
+    Surface(onClick = onClick, color = cardColor, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(auto.nome, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                if (km != null) {
+                    Text(
+                        Formati.km(km),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 12.dp),
+                    )
+                }
+            }
+            if (urgenti > 0) {
+                RigaScadenza(scadenze.first(), oggi)
+                if (urgenti > 1) Nota(pluralStringResource(R.plurals.garage_altri, urgenti - 1, urgenti - 1))
+            } else {
+                Nota(res.prossimo(scadenze.firstOrNull { it.stato == Stato.IN_ORDINE }, oggi))
             }
         }
     }
 }
 
-@Composable
-private fun Vuoto() {
-    Column(Modifier.padding(horizontal = 4.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.garage_empty_title), style = MaterialTheme.typography.titleLarge)
-        Text(
-            stringResource(R.string.garage_empty_text),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+private fun Resources.prossimo(s: Scadenza?, oggi: LocalDate): String {
+    if (s == null) return getString(R.string.garage_da_verificare)
+    return getString(R.string.garage_prossimo, nome(s.voce).replaceFirstChar { it.lowercase() }, quando(s, oggi))
 }

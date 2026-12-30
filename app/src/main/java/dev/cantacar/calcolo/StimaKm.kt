@@ -32,19 +32,18 @@ class StimaKm(
             val letture = garage.lettureDi(autoId)
             val ultima = letture.lastOrNull() ?: return null
             val dichiarata = garage.auto.firstOrNull { it.id == autoId }?.kmAnnui?.let { it / 365.0 }
-            return StimaKm(ultima, (media(letture, ultima) ?: dichiarata)?.takeIf { it > 0 })
+            val inizio = ultima.data.minusMonths(12)
+            val (recenti, vecchie) = letture
+                .filter { ChronoUnit.DAYS.between(it.data, ultima.data) >= GIORNI_MINIMI }
+                .partition { it.data >= inizio }
+            // Una lettura più vecchia di un anno si usa solo se non c'è altro.
+            val media = media(recenti.firstOrNull(), ultima) ?: dichiarata ?: media(vecchie.lastOrNull(), ultima)
+            return StimaKm(ultima, media?.takeIf { it > 0 })
         }
 
-        /**
-         * Media degli ultimi 12 mesi prima dell'ultima lettura. Se non bastano (meno di 30 giorni) si
-         * parte dalla lettura precedente più vicina, che dice comunque più dei km annui dichiarati.
-         */
-        private fun media(letture: List<Lettura>, ultima: Lettura): Double? {
-            val utili = letture.filter { ChronoUnit.DAYS.between(it.data, ultima.data) >= GIORNI_MINIMI }
-            val inizio = ultima.data.minusMonths(12)
-            val prima = utili.firstOrNull { it.data >= inizio } ?: utili.lastOrNull() ?: return null
+        private fun media(prima: Lettura?, ultima: Lettura): Double? {
             // Km calati: quadro sostituito o errore, la media non vuol dire niente.
-            if (prima.km > ultima.km) return null
+            if (prima == null || prima.km > ultima.km) return null
             return (ultima.km - prima.km).toDouble() / ChronoUnit.DAYS.between(prima.data, ultima.data)
         }
     }

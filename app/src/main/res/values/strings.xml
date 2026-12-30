@@ -1,9 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">CantaCar</string>
-    <string name="km">%,d km</string>
-    <string name="garage_empty_title">Nessuna auto</string>
-    <string name="garage_empty_text">Con CantaCar, il libretto canta! L\'inserimento delle auto arriva con una delle prossime versioni.</string>
-    <!-- Solo nelle build di debug. -->
-    <string name="debug_add_car">Aggiungi un\'auto di prova</string>
+
+    <!-- Azioni -->
+    <string name="azione_indietro">Indietro</string>
+    <string name="azione_chiudi">Chiudi</string>
+    <string name="azione_altro">Altre azioni</string>
+    <string name="azione_avanti">Avanti</string>
+    <string name="azione_salva">Salva</string>
+    <string name="azione_aggiungi_auto">Aggiungi un\'auto</string>
+    <string name="azione_modifica_dati">Modifica i dati</string>
+    <string name="errore_salvataggio">Non riesco a salvare. Controlla lo spazio libero e riprova.</string>
+
+    <!-- Garage -->
+    <string name="benvenuto_titolo">Con CantaCar, il libretto canta!</string>
+    <string name="benvenuto_testo">Aggiungi la tua auto e scopri qual è il prossimo lavoro da fare, e quando. Bastano nome, carburante e km. Tutto resta sul telefono.</string>
+    <string name="garage_prossimo">Prossimo: %1$s, %2$s</string>
+    <string name="garage_da_verificare">Per ora solo lavori da verificare</string>
+    <plurals name="garage_altri">
+        <item quantity="one">Un altro lavoro in scadenza</item>
+        <item quantity="many">Altri %d lavori in scadenza</item>
+        <item quantity="other">Altri %d lavori in scadenza</item>
+    </plurals>
+
+    <!-- Scheda dell'auto -->
+    <string name="auto_letti">letti %s</string>
+    <string name="auto_con_gas">%1$s con %2$s</string>
+    <string name="sezione_in_scadenza">In scadenza</string>
+    <string name="sezione_prossimo">Il prossimo</string>
+    <string name="sezione_piu_avanti">Più avanti</string>
+    <string name="stato_scaduto">Scaduto</string>
+    <string name="etichetta_legge">Legge</string>
+    <string name="auto_senza_date">Per ora non c\'è una scadenza da calcolare: comincia dai lavori da verificare.</string>
+    <plurals name="auto_da_verificare">
+        <item quantity="one">Un lavoro da verificare</item>
+        <item quantity="many">%d lavori da verificare</item>
+        <item quantity="other">%d lavori da verificare</item>
+    </plurals>
+    <string name="avvertenza_piano">Intervalli indicativi: vale il libretto di manutenzione dell\'auto e dell\'impianto.</string>
+
+    <!-- Quando: frasi che valgono per lavori maschili e femminili -->
+    <string name="quando_km_passati">da fare a %1$s, %2$s fa</string>
+    <string name="quando_data_passata">da fare entro %s, scadenza passata</string>
+    <string name="quando_data">entro %s</string>
+    <string name="quando_data_tra">entro %1$s, tra %2$d giorni</string>
+    <string name="quando_oggi">entro oggi</string>
+    <string name="quando_domani">entro domani</string>
+    <string name="quando_km">a %1$s, mancano %2$s</string>
+    <string name="quando_km_circa">a %1$s, circa %2$s</string>
+    <string name="quando_km_adesso">a %s, ci siamo</string>
+    <string name="quando_km_forse">a %s: forse ci sei già, controlla i km</string>
+
+    <!-- Da verificare -->
+    <string name="verifica_titolo">Da verificare</string>
+    <string name="verifica_ultima">Ultima volta: %s.</string>
+    <string name="verifica_non_so">Ultima volta sconosciuta. Fai controllare: di solito ogni %s.</string>
+    <string name="verifica_non_so_legge">Ultima volta sconosciuta. Guarda nei documenti dell\'auto: è un obbligo di legge, ogni %s.</string>
+    <string name="verifica_chiedi">Chiedi in officina l\'intervallo per il tuo motore.</string>
+    <string name="verifica_chiedi_distribuzione">Chiedi in officina l\'intervallo per il tuo motore: qui un numero sbagliato può romperlo.</string>
+    <string name="verifica_cartellino">Copia la scadenza dal cartellino delle bombole, in «Modifica i dati». È un obbligo di legge.</string>
+    <string name="verifica_manca_data">Manca la data dell\'ultima volta: senza, la scadenza non si può calcolare.</string>
+    <string name="verifica_manca_km">Mancano i km dell\'ultima volta: senza, la scadenza non si può calcolare.</string>
+    <string name="verifica_mancano_km">Mancano i km attuali dell\'auto.</string>
+    <string name="intervallo_o">%1$s o %2$s</string>
+    <plurals name="mesi">
+        <item quantity="one">%d mese</item>
+        <item quantity="many">%d mesi</item>
+        <item quantity="other">%d mesi</item>
+    </plurals>
+
+    <!-- Modulo dell'auto -->
+    <string name="modulo_nuova">Nuova auto</string>
+    <string name="modulo_uso">Uso e impianti</string>
+    <string name="modulo_lavori">Ultimi lavori</string>
+    <string name="modulo_passo">Passo %1$d di %2$d</string>
+    <string name="modulo_crea_piano">Crea il piano</string>
+    <string name="modulo_controlla">Controlla i campi segnati qui sopra.</string>
+    <string name="modulo_annulla_titolo">Uscire senza salvare?</string>
+    <string name="modulo_annulla_testo">Quello che hai scritto andrà perso.</string>
+    <string name="modulo_annulla_si">Esci</string>
+    <string name="modulo_annulla_no">Continua a scrivere</string>
+    <string name="modulo_codici">Se hai il libretto a portata di mano, le lettere tra parentesi dicono dove guardare. Questi dati si possono aggiungere anche dopo.</string>
+    <string name="modulo_dal_libretto">Dal libretto, se vuoi</string>
+
+    <string name="campo_nome">Nome</string>
+    <string name="campo_nome_aiuto">Come la chiami, per esempio Panda</string>
+    <string name="campo_carburante">Carburante</string>
+    <string name="campo_carburante_aiuto">GPL e metano si aggiungono al passo dopo.</string>
+    <string name="campo_km">Km attuali</string>
+    <string name="campo_immatricolazione">Prima immatricolazione (B)</string>
+    <string name="campo_marca">Marca (D.1)</string>
+    <string name="campo_modello">Modello (D.3)</string>
+    <string name="campo_targa">Targa (A)</string>
+    <string name="campo_targa_avviso">Non è nel formato italiano di oggi: va bene se è vecchia o straniera.</string>
+    <string name="campo_telaio">Telaio (E)</string>
+    <string name="campo_telaio_avviso">Di solito ha 17 caratteri, senza I, O e Q. Qui sono %d: controlla.</string>
+    <string name="campo_cilindrata">Cilindrata (P.1)</string>
+    <string name="campo_potenza">kW (P.2)</string>
+    <string name="campo_motore">Codice motore (P.5)</string>
+    <string name="campo_km_annui">Km all\'anno, più o meno</string>
+    <string name="campo_km_annui_aiuto">Serve a stimare quando arriverà il prossimo lavoro.</string>
+    <string name="campo_cambio">Cambio</string>
+    <string name="campo_data_formato">giorno, mese e anno</string>
+
+    <string name="carburante_benzina">Benzina</string>
+    <string name="carburante_diesel">Diesel</string>
+    <string name="carburante_ibrida">Ibrida</string>
+    <string name="carburante_elettrica">Elettrica</string>
+    <string name="carburante_altro">Altro</string>
+    <string name="cambio_manuale">Manuale</string>
+    <string name="cambio_automatico">Automatico</string>
+
+    <string name="gas_domanda">Hai un impianto GPL o metano?</string>
+    <string name="gas_aiuto">Rispondi anche se il libretto dice solo benzina: un impianto montato dopo può non comparire.</string>
+    <string name="gas_no">No</string>
+    <string name="gas_gpl">GPL</string>
+    <string name="gas_metano">Metano</string>
+    <string name="gas_quando">Quando è stato montato?</string>
+    <string name="gas_fabbrica">Di fabbrica</string>
+    <string name="gas_dopo">Dopo</string>
+    <string name="gas_data">Data del collaudo</string>
+    <string name="gas_km">Km al montaggio</string>
+    <string name="gas_spiega">I lavori dell\'impianto si contano da qui, non dall\'età dell\'auto. Se non ricordi qualcosa, lascialo vuoto.</string>
+    <string name="gas_bombole">Scadenza delle bombole</string>
+    <string name="gas_bombole_aiuto">È sul cartellino vicino al bocchettone o nei documenti dell\'impianto.</string>
+    <string name="gomme_domanda">Fai il cambio gomme invernali?</string>
+    <string name="gomme_aiuto">Se sì, l\'app ti ricorda le invernali entro il 15 novembre e le estive entro il 15 maggio.</string>
+    <string name="risposta_si">Sì</string>
+    <string name="risposta_no">No</string>
+
+    <string name="lavori_spiega">Quando li hai fatti l\'ultima volta? Se non lo sai va bene così: l\'app non inventa date. Puoi saltare tutto e completare più avanti.</string>
+    <string name="lavori_fatto">Fatto</string>
+    <string name="lavori_mai">Mai fatto</string>
+    <string name="lavori_non_so">Non lo so</string>
+    <string name="lavori_data">Data</string>
+    <string name="lavori_km">Km</string>
+    <string name="lavori_come_prima">Come %1$s: %2$s</string>
+
+    <string name="errore_obbligatorio">Serve per creare l\'auto</string>
+    <string name="errore_scegli">Scegli una risposta</string>
+    <string name="errore_data_non_valida">Data incompleta o inesistente: scrivi per esempio 14/05/2019</string>
+    <string name="errore_data_futura">Questa data deve ancora arrivare</string>
+    <string name="errore_prima_immatricolazione">È prima dell\'immatricolazione dell\'auto</string>
+    <string name="errore_piu_km">Sono più dei km attuali</string>
+    <string name="errore_data_o_km">Scrivi la data, i km o tutti e due. Se non li sai, scegli «Non lo so».</string>
+
+    <!-- Lavori -->
+    <string name="lavoro_olio_motore">Olio e filtro olio</string>
+    <string name="lavoro_filtro_aria">Filtro aria</string>
+    <string name="lavoro_distribuzione">Distribuzione (cinghia o catena)</string>
+    <string name="lavoro_liquido_raffreddamento">Liquido di raffreddamento</string>
+    <string name="lavoro_candele">Candele</string>
+    <string name="lavoro_filtro_gasolio">Filtro gasolio</string>
+    <string name="lavoro_filtro_abitacolo">Filtro abitacolo</string>
+    <string name="lavoro_liquido_freni">Liquido freni</string>
+    <string name="lavoro_pastiglie_gomme">Controllo pastiglie e gomme</string>
+    <string name="lavoro_olio_cambio">Olio del cambio</string>
+    <string name="lavoro_revisione">Revisione</string>
+    <string name="lavoro_serbatoio_gpl">Serbatoio GPL</string>
+    <string name="lavoro_bombole_metano">Bombole del metano</string>
+    <string name="lavoro_filtri_gpl">Filtri GPL</string>
+    <string name="lavoro_valvole_gpl">Controllo valvole</string>
+    <string name="lavoro_riduttore_gpl">Controllo riduttore GPL</string>
+    <string name="lavoro_gomme_invernali">Gomme invernali</string>
+    <string name="lavoro_gomme_estive">Gomme estive</string>
+    <string name="lavoro_senza_nome">Altro lavoro</string>
 </resources>

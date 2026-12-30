@@ -84,7 +84,8 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
    contato dall'ultimo cambio e non dall'installazione dell'impianto. Un valore scritto dall'utente
    vince su tutto.
 6. Km stimati = ultima lettura + media giornaliera (dalle letture; con meno di due, dai km annui
-   dichiarati). Media sulle letture degli ultimi 12 mesi, se coprono almeno 30 giorni. Sempre
+   dichiarati). Media sulle letture degli ultimi 12 mesi, se coprono almeno 30 giorni; se mancano
+   anche i km dichiarati, dalla lettura precedente più vicina. Sempre
    indicati come stima ("circa"), mai salvati come lettura.
 7. Una lettura più bassa della precedente (per data, non per ordine di inserimento) si segnala e si
    chiede conferma.
@@ -156,6 +157,10 @@ Casi di test minimi:
 4. Cambio gomme stagionale: sì o no.
 5. Ultimi lavori fatti, ognuno con "Non lo so" e "Mai fatto".
 6. Piano pronto, con la prossima scadenza in evidenza.
+
+Modificare i dati (`ModuloAuto.applica`) aggiunge o spegne solo i lavori che cambiano davvero: valori
+dell'utente, lavori spenti a mano e storico non si toccano. Targa e telaio insoliti si segnalano, non
+bloccano. Il modulo sopravvive alla chiusura dell'app da parte di Android.
 
 ## OCR
 

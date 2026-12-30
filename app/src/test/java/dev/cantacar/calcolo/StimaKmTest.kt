@@ -35,9 +35,10 @@ class StimaKmTest {
     }
 
     @Test
-    fun conLetturePiuVecchieDiUnAnnoSiUsaLaPiuVicina() {
-        val stima = stima(1, "2023-12-28" to 0, "2025-11-23" to 60_000, "2026-12-28" to 64_000)!!
-        assertEquals(10.0, stima.kmAlGiorno!!, 1e-9)
+    fun leLetturePiuVecchieDiUnAnnoValgonoSoloSenzaKmDichiarati() {
+        val letture = arrayOf("2023-12-28" to 0, "2025-11-23" to 60_000, "2026-12-28" to 64_000)
+        assertEquals(10.0, stima(null, *letture)!!.kmAlGiorno!!, 1e-9)
+        assertEquals(20.0, stima(7_300, *letture)!!.kmAlGiorno!!, 1e-9)
     }
 
     @Test

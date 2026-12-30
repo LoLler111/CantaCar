@@ -106,8 +106,8 @@ fun CantaCarTheme(content: @Composable () -> Unit) {
 }
 
 /**
- * Font dei titoli: Baloo 2 Bold, lo stesso file di CantaCard (SIL OFL, licenza in
- * `fonts/OFL-Baloo2.txt`). Contiene solo lettere latine senza accenti e lo spazio.
+ * Font dei titoli: Baloo 2 Bold (SIL OFL, licenza in `fonts/OFL-Baloo2.txt`), come CantaCard ma con
+ * cifre, segni e lettere accentate, perché scrive anche il nome dell'auto.
  */
 val TitleFont = FontFamily(Font(R.font.baloo2_bold, FontWeight.Bold))
 
