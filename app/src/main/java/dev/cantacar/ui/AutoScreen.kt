@@ -60,8 +60,7 @@ class AzioniAuto(
     val aggiungiAuto: () -> Unit,
     val archivia: () -> Unit,
     val elimina: () -> Unit,
-    /** `null` se archivio e cestino sono vuoti. */
-    val archivio: (() -> Unit)?,
+    val impostazioni: () -> Unit,
 )
 
 /** La scheda dell'auto: cosa fare e quando. [onIndietro] è `null` se è l'unica auto. */
@@ -143,9 +142,8 @@ private fun Menu(azioni: AzioniAuto) {
                 R.string.azione_aggiungi_auto to azioni.aggiungiAuto,
                 R.string.azione_archivia to azioni.archivia,
                 R.string.azione_elimina to azioni.elimina,
-                R.string.azione_archivio to azioni.archivio,
+                R.string.impostazioni to azioni.impostazioni,
             ).forEach { (testo, azione) ->
-                if (azione == null) return@forEach
                 DropdownMenuItem(
                     text = { Text(stringResource(testo)) },
                     onClick = {

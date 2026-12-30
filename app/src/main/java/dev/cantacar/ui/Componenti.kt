@@ -177,10 +177,15 @@ fun ConPulsante(pulsante: @Composable () -> Unit, modifier: Modifier = Modifier,
 
 /** Riga che apre un'altra pagina. */
 @Composable
-fun RigaApri(testo: String, onClick: () -> Unit) {
+fun RigaApri(testo: String, onClick: () -> Unit, sotto: String? = null) {
     Surface(onClick = onClick, color = cardColor, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(testo, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                Text(testo, style = MaterialTheme.typography.titleMedium)
+                if (sotto != null) {
+                    Text(sotto, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             Text("›", style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics {})
         }
     }

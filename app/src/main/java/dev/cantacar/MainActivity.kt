@@ -21,6 +21,7 @@ import dev.cantacar.ui.App
 import dev.cantacar.ui.CantaCarTheme
 import dev.cantacar.ui.RigaAggiornamento
 import dev.cantacar.ui.Testata
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -49,6 +50,17 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         app.updater.checkOnStart()
+        app.sync.allApertura()
+        if (!app.aperta) {
+            app.aperta = true
+            app.appScope.launch { app.copie.nuovoAvvio() }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Ruotare lo schermo non è un nuovo avvio.
+        if (!isChangingConfigurations) app.aperta = false
     }
 
     /** Scarica e installa il browser, con le conferme di Android: l'app non installa niente. */

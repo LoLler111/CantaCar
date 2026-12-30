@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,7 +33,13 @@ import java.time.LocalDate
 
 /** Prima auto: si parte da qui. */
 @Composable
-fun BenvenutoScreen(onAggiungi: () -> Unit, onArchivio: (() -> Unit)?, avviso: @Composable () -> Unit) {
+fun BenvenutoScreen(
+    onAggiungi: () -> Unit,
+    onRipristina: () -> Unit,
+    onArchivio: (() -> Unit)?,
+    onImpostazioni: () -> Unit,
+    avviso: @Composable () -> Unit,
+) {
     Schermata(testata = { Testata(stringResource(R.string.app_name)) }, avviso = avviso) {
         item {
             Riquadro {
@@ -50,10 +57,12 @@ fun BenvenutoScreen(onAggiungi: () -> Unit, onArchivio: (() -> Unit)?, avviso: @
                         textAlign = TextAlign.Center,
                     )
                     PulsanteGrande(stringResource(R.string.azione_aggiungi_auto), onAggiungi)
+                    TextButton(onRipristina) { Text(stringResource(R.string.benvenuto_ripristina)) }
                 }
             }
         }
         if (onArchivio != null) item { RigaApri(stringResource(R.string.azione_archivio), onArchivio) }
+        item { RigaApri(stringResource(R.string.impostazioni), onImpostazioni) }
     }
 }
 
@@ -66,6 +75,7 @@ fun GarageScreen(
     onAuto: (String) -> Unit,
     onAggiungi: () -> Unit,
     onArchivio: (() -> Unit)?,
+    onImpostazioni: () -> Unit,
     avviso: @Composable () -> Unit,
 ) {
     val righe = remember(garage, oggi) {
@@ -81,6 +91,7 @@ fun GarageScreen(
         }
         item { PulsanteGrande(stringResource(R.string.azione_aggiungi_auto), onAggiungi, secondario = true) }
         if (onArchivio != null) item { RigaApri(stringResource(R.string.azione_archivio), onArchivio) }
+        item { RigaApri(stringResource(R.string.impostazioni), onImpostazioni) }
     }
 }
 

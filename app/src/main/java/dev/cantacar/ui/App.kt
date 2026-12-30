@@ -4,6 +4,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -63,7 +64,7 @@ import java.io.IOException
 import java.time.LocalDate
 
 private enum class Tipo {
-    AUTO, NUOVA_AUTO, MODIFICA_AUTO, VERIFICA, LAVORO, NON_SEGUITI, STORICO, ARCHIVIO,
+    AUTO, NUOVA_AUTO, MODIFICA_AUTO, VERIFICA, LAVORO, NON_SEGUITI, STORICO, ARCHIVIO, IMPOSTAZIONI,
 
     /** Un lavoro fatto nuovo: [Pagina.arg] è il lavoro già scelto, [Pagina.oggi] se la data è oggi. */
     FATTO,
@@ -91,7 +92,7 @@ private const val ANNULLA_MS = 10_000L
  * senza auto, la scheda con una sola, il garage con due o più.
  */
 @Composable
-fun App(garage: Garage, repository: GarageRepository, avviso: @Composable () -> Unit) {
+fun App(garage: Garage, repository: GarageRepository, aggiornamento: @Composable () -> Unit) {
     var percorso by rememberSaveable(stateSaver = PercorsoSaver) { mutableStateOf(emptyList()) }
     var kmDi by rememberSaveable { mutableStateOf<String?>(null) }
     var salvataggio by remember { mutableStateOf(false) }
@@ -102,6 +103,7 @@ fun App(garage: Garage, repository: GarageRepository, avviso: @Composable () -> 
     val res = LocalResources.current
     val oggi = oggi()
     val adesso = { System.currentTimeMillis() }
+    val dati = rememberAzioniDati()
 
     fun vai(pagina: Pagina) {
         percorso = percorso + pagina
@@ -142,10 +144,17 @@ fun App(garage: Garage, repository: GarageRepository, avviso: @Composable () -> 
         }
     }
 
+    val impostazioni = { vai(Pagina(Tipo.IMPOSTAZIONI)) }
+    val avviso = @Composable {
+        Column {
+            aggiornamento()
+            RigaCopia(garage, dati, impostazioni)
+        }
+    }
     val archivio = { vai(Pagina(Tipo.ARCHIVIO)) }.takeIf { garage.archiviate.isNotEmpty() || garage.cestino.isNotEmpty() }
 
     @Composable
-    fun scheda(auto: Auto, onIndietro: (() -> Unit)?) = AutoScreen(
+    fun scheda(auto: Auto, onIndietro: (() -> Unit)?, avviso: @Composable () -> Unit) = AutoScreen(
         garage, auto, oggi, onIndietro,
         AzioniAuto(
             km = { kmDi = auto.id },
@@ -167,7 +176,7 @@ fun App(garage: Garage, repository: GarageRepository, avviso: @Composable () -> 
                     it.cestina(auto.id, adesso())
                 }
             },
-            archivio = archivio,
+            impostazioni = impostazioni,
         ),
         avviso,
     )
@@ -177,9 +186,9 @@ fun App(garage: Garage, repository: GarageRepository, avviso: @Composable () -> 
         val attive = garage.attive
         val sola = attive.singleOrNull()
         when {
-            attive.isEmpty() -> BenvenutoScreen({ vai(Pagina(Tipo.NUOVA_AUTO)) }, archivio, avviso)
-            sola != null -> scheda(sola, null)
-            else -> GarageScreen(garage, attive, oggi, { vai(Pagina(Tipo.AUTO, it)) }, { vai(Pagina(Tipo.NUOVA_AUTO)) }, archivio, avviso)
+            attive.isEmpty() -> BenvenutoScreen({ vai(Pagina(Tipo.NUOVA_AUTO)) }, dati.ripristina, archivio, impostazioni, avviso)
+            sola != null -> scheda(sola, null, avviso)
+            else -> GarageScreen(garage, attive, oggi, { vai(Pagina(Tipo.AUTO, it)) }, { vai(Pagina(Tipo.NUOVA_AUTO)) }, archivio, impostazioni, avviso)
         }
     }
 
@@ -208,8 +217,9 @@ fun App(garage: Garage, repository: GarageRepository, avviso: @Composable () -> 
                 onRipristina = { a -> esegui { it.togliDalCestino(a.id, adesso()) } },
                 onPerSempre = { a -> esegui { it.eliminaPerSempre(a.id, adesso()) } },
             )
+            p.tipo == Tipo.IMPOSTAZIONI -> ImpostazioniScreen(garage, dati, ::indietro) { vai(Pagina(Tipo.ARCHIVIO)) }
             auto == null -> Sparita(::indietro)
-            p.tipo == Tipo.AUTO -> scheda(auto, ::indietro)
+            p.tipo == Tipo.AUTO -> scheda(auto, ::indietro) {}
             p.tipo == Tipo.MODIFICA_AUTO -> ModuloScreen(
                 remember { ModuloAuto.di(garage, auto.id) }, garage.ultimaLettura(auto.id)?.km ?: 0, oggi, salvataggio,
                 { m -> esegui(dopo = ::indietro) { m.applica(it, auto.id, oggi, adesso()) } }, ::indietro,
@@ -278,6 +288,8 @@ fun App(garage: Garage, repository: GarageRepository, avviso: @Composable () -> 
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding())
     }
+
+    DialogoRipristino(garage)
 
     garage.auto.firstOrNull { it.id == kmDi }?.let { auto ->
         FoglioKm(

@@ -2,8 +2,10 @@ package dev.cantacar
 
 import android.app.Application
 import android.content.Context
+import dev.cantacar.data.Copie
 import dev.cantacar.data.GarageFile
 import dev.cantacar.data.GarageRepository
+import dev.cantacar.data.Sync
 import dev.cantacar.data.senzaCestinoScaduto
 import dev.cantacar.update.AppUpdater
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +23,14 @@ class CantaCarApp : Application() {
         GarageRepository(GarageFile(File(filesDir, "garage.json")), appScope)
     }
 
+    val copie: Copie by lazy { Copie(this, garage) }
+
+    val sync: Sync by lazy { Sync(this, garage, copie, appScope) }
+
     val updater: AppUpdater by lazy { AppUpdater(appScope, cacheDir) }
+
+    /** La schermata è visibile: tornare sull'app conta come un nuovo avvio per l'invito alla copia. */
+    var aperta = false
 
     override fun onCreate() {
         super.onCreate()

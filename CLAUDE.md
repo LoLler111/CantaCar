@@ -76,6 +76,21 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
 - Persistenza come CantaCard: JSON con `org.json` + `AtomicFile`, lettura tollerante, campo
   `version`, test di compatibilità per ogni cambio di formato.
 
+## Copia e sincronizzazione
+
+- Un solo formato (`data/Copia.kt`): zip con `cantacar.json`, uguale a `garage.json` più `salvataIl`. Il
+  cestino non entra nelle copie, nel file di sincronizzazione sì.
+- **Ogni modifica mette `updatedAt` = adesso, ogni eliminazione scrive in `eliminati`**: senza, la
+  sincronizzazione perde la modifica o fa tornare ciò che si è tolto.
+- Unione (`data/Unione.kt`): stesso id, vince il più recente, a parità il telefono. Un'eliminazione vince
+  solo se è successiva all'ultima modifica; per l'auto contano anche i suoi km e lavori.
+- La stessa auto aggiunta a mano su due telefoni resta doppia: non si uniscono due storici da soli.
+- Un file che non è di CantaCar, o scritto da un'app più recente, non si riscrive mai.
+- Ripristino: «Aggiungi» riporta le auto mancanti e completa le altre; «Sostituisci tutto» lascia solo la copia.
+- L'invito guarda le modifiche che c'erano all'avvio e si può chiudere fino all'avvio dopo. Con la
+  sincronizzazione attiva compare solo «Sincronizzazione ferma», se non riesce da 3 giorni o il file non va bene.
+- La copia automatica di Android esclude `sync.xml`: il permesso sul file non passa a un altro telefono.
+
 ## Calcolo delle scadenze (Kotlin puro, senza Android, tutto testato)
 
 1. Partenza = ultimo intervento della voce; se "mai fatto", inizio del componente.

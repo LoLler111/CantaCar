@@ -8,7 +8,7 @@ import java.time.LocalDate
 
 /**
  * Lettura e scrittura dei dati con `org.json` del framework (nessuna dipendenza). Lo stesso formato
- * servirà per backup e sincronizzazione.
+ * serve per backup e sincronizzazione ([Copia]).
  *
  * La lettura è tollerante: campi sconosciuti ignorati, campi facoltativi mancanti con il default, un
  * elemento non valido si scarta senza bloccare gli altri. Tutto ciò che si perde è contato in
@@ -27,8 +27,10 @@ object GarageJson {
         val version: Int,
     )
 
-    fun encode(garage: Garage): String = JSONObject()
+    /** @param salvataIl solo nei file di copia e sincronizzazione. */
+    fun encode(garage: Garage, salvataIl: Long? = null): String = JSONObject()
         .put("version", VERSION)
+        .put("salvataIl", salvataIl)
         .put("auto", array(garage.auto, ::json))
         .put("letture", array(garage.letture, ::json))
         .put("componenti", array(garage.componenti, ::json))

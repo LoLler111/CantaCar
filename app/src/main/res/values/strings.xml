@@ -304,4 +304,75 @@
     <string name="errore_un_lavoro">Scegli almeno un lavoro o scrivi cosa hai fatto</string>
     <string name="errore_costo">Scrivi solo l\'importo, per esempio 145,00</string>
     <string name="errore_intervallo">Scrivi ogni quanti km, ogni quanti mesi o la data</string>
+    <!-- Impostazioni: copia, ripristino, sincronizzazione -->
+    <string name="impostazioni">Impostazioni</string>
+    <string name="dati_sezione">I tuoi dati</string>
+    <string name="benvenuto_ripristina">Hai una copia? Ripristinala</string>
+    <string name="copia_salva">Salva una copia</string>
+    <string name="copia_dove">Un file dove vuoi tu</string>
+    <string name="copia_mai">Non hai ancora una copia dei tuoi dati</string>
+    <string name="copia_a_posto">È già tutto salvato</string>
+    <plurals name="copia_modifiche">
+        <item quantity="one">%d modifica non salvata</item>
+        <item quantity="many">%d modifiche non salvate</item>
+        <item quantity="other">%d modifiche non salvate</item>
+    </plurals>
+    <string name="copia_nome_file" translatable="false">CantaCar-%s.zip</string>
+    <string name="copia_salvata">Copia salvata</string>
+    <string name="copia_non_salvata">Copia non riuscita. Prova a salvarla in un\'altra posizione.</string>
+    <string name="copia_ripristina">Ripristina una copia</string>
+    <string name="copia_ripristina_sotto">Da un file .zip di CantaCar</string>
+    <string name="copia_non_valida">Questo file non è una copia di CantaCar</string>
+    <string name="copia_vuota">In questa copia non ci sono auto</string>
+    <string name="ripristino_titolo">Ripristinare la copia?</string>
+    <string name="ripristino_contiene">Contiene: %s.</string>
+    <string name="ripristino_contiene_del">Data: %1$s. Contiene: %2$s.</string>
+    <string name="ripristino_scelta">«Aggiungi» riporta le auto che mancano e completa quelle che hai già. «Sostituisci tutto» elimina ciò che c\'è ora sul telefono e lascia solo la copia.</string>
+    <string name="ripristino_sync">La sincronizzazione è attiva: vale anche per gli altri telefoni.</string>
+    <string name="ripristino_piu_nuova">È stata salvata da una versione più recente di CantaCar: qualcosa potrebbe mancare.</string>
+    <string name="ripristino_perdite">Una parte del file non si legge: qualcosa potrebbe mancare.</string>
+    <string name="ripristino_aggiungi">Aggiungi</string>
+    <string name="ripristino_sostituisci">Sostituisci tutto</string>
+    <string name="ripristino_conferma">Ripristina</string>
+    <string name="ripristino_fatto">Copia ripristinata</string>
+    <string name="ripristino_niente">C\'era già tutto</string>
+
+    <string name="sync_titolo">Sincronizza</string>
+    <string name="sync_spenta">Con un file, anche su Drive</string>
+    <string name="sync_titolo_spenta">Copia automatica e sincronizzazione</string>
+    <string name="sync_spiega">Scegli un file nel tuo spazio di archiviazione, per esempio Google Drive: CantaCar ci salva i dati a ogni modifica, così hai sempre una copia. Per averli anche su un altro telefono, lì scegli lo stesso file con «Usa un file esistente».</string>
+    <string name="sync_nota">Le modifiche arrivano sull\'altro telefono dopo che l\'app di archiviazione le ha caricate. I dati restano sempre anche su questo telefono.</string>
+    <string name="sync_crea">Crea un nuovo file</string>
+    <string name="sync_usa">Usa un file esistente</string>
+    <string name="sync_nome_file" translatable="false">CantaCar-sincronizzazione.zip</string>
+    <string name="sync_titolo_attiva">Sincronizzazione attiva</string>
+    <string name="sync_file">File: %s</string>
+    <string name="sync_ultima">Ultima volta: %s</string>
+    <string name="sync_mai">Non ancora riuscita</string>
+    <string name="sync_adesso">adesso</string>
+    <plurals name="sync_minuti">
+        <item quantity="one">%d minuto fa</item>
+        <item quantity="many">%d minuti fa</item>
+        <item quantity="other">%d minuti fa</item>
+    </plurals>
+    <plurals name="sync_ore">
+        <item quantity="one">%d ora fa</item>
+        <item quantity="many">%d ore fa</item>
+        <item quantity="other">%d ore fa</item>
+    </plurals>
+    <string name="sync_in_corso">Sincronizzazione in corso…</string>
+    <string name="sync_ora">Sincronizza ora</string>
+    <string name="sync_disattiva">Disattiva</string>
+    <string name="sync_attivata">Sincronizzazione attivata</string>
+    <string name="sync_disattivata">Sincronizzazione disattivata: i dati restano su questo telefono</string>
+    <string name="sync_fatta">Sincronizzato</string>
+    <string name="sync_non_raggiungibile">Il file non è raggiungibile: riprovo più tardi. Se continua, disattiva e scegli di nuovo il file.</string>
+    <string name="sync_non_valido">Questo file non è un file di CantaCar</string>
+    <string name="sync_app_vecchia">Il file è di una versione più recente: aggiorna CantaCar per continuare</string>
+    <string name="sync_senza_permesso">Non si può usare questo file: scegline uno in un\'altra posizione</string>
+    <string name="sync_ferma">Sincronizzazione ferma</string>
+    <string name="sync_ferma_sotto">Le ultime modifiche sono solo su questo telefono. Tocca per vedere.</string>
+
+    <string name="info_sezione">Informazioni</string>
+    <string name="info_versione">CantaCar %s</string>
 </resources>

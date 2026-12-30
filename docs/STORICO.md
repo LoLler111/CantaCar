@@ -43,3 +43,15 @@
 - Provata con Robolectric come la fase 3. Limite trovato: un campo di testo dentro una finestra
   (foglio o dialogo) blocca Robolectric, quindi il foglio dei km è provato solo in un riquadro equivalente.
 - 139 test, APK release 1,4 MB.
+
+## Fase 5: copia, ripristino, sincronizzazione (30/12/2026, 0.1.0, mai pubblicata)
+
+- «Salva una copia», «Ripristina una copia» e «Sincronizza» nella pagina Impostazioni, invito all'avvio,
+  «Hai una copia? Ripristinala» nella schermata di benvenuto.
+- Da CantaCard arrivano il selettore di file e i tempi (2 s dopo una modifica, all'apertura). Diverso: una
+  scrittura interrotta a metà si ripara da sola, un file di un'app più recente non si riscrive, una modifica
+  nuova non interrompe uno scambio già partito.
+- Logica senza Android in `data/Unione.kt`, `data/Copia.kt` e `data/Scambio.kt`, provata con due telefoni
+  finti e un file in comune. `data/Copie.kt` e `data/Sync.kt` sono solo la parte Android.
+- Provata con Robolectric come le fasi 3 e 4. Non ancora provata con Google Drive vero.
+- 164 test, 7 regole di unione e ripristino rotte apposta e tutte scoperte. APK release 1,4 MB.
