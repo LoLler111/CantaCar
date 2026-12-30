@@ -55,3 +55,13 @@
   finti e un file in comune. `data/Copie.kt` e `data/Sync.kt` sono solo la parte Android.
 - Provata con Robolectric come le fasi 3 e 4. Non ancora provata con Google Drive vero.
 - 164 test, 7 regole di unione e ripristino rotte apposta e tutte scoperte. APK release 1,4 MB.
+
+## Fase 6: stima dei km e avvisi (30/12/2026, 0.1.0, mai pubblicata)
+
+- Avvisi delle scadenze e promemoria mensile dei km, con due interruttori nelle Impostazioni e due canali di
+  Android. Proposti con una riga dopo aver aggiunto un'auto.
+- Stima dei km anche nella scheda («letti il 20 novembre, oggi circa 72.700 km») se la lettura ha più di un
+  mese. Le stime mostrate sono arrotondate a 50 km.
+- Permessi nuovi: notifiche (chiesto solo accendendo gli avvisi) e avvio del telefono. Nessuna libreria in più.
+- Provata con Robolectric: sveglia, avvisi, tocco, blocco di Android, lavoro segnato sull'altro telefono.
+- 181 test, 9 regole degli avvisi rotte apposta e tutte scoperte. APK release 1,4 MB.

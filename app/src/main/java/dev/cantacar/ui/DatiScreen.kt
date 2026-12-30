@@ -85,7 +85,10 @@ fun rememberAzioniDati(): AzioniDati {
         if (uri != null) {
             app.conMessaggio {
                 when (app.sync.attiva(uri)) {
-                    Sync.Attivazione.OK -> R.string.sync_attivata
+                    Sync.Attivazione.OK -> {
+                        app.avvisi.proponi()
+                        R.string.sync_attivata
+                    }
                     Sync.Attivazione.PIU_TARDI -> R.string.sync_non_raggiungibile
                     Sync.Attivazione.NON_VALIDO -> R.string.sync_non_valido
                     Sync.Attivazione.APP_VECCHIA -> R.string.sync_app_vecchia
@@ -123,11 +126,14 @@ fun RigaCopia(garage: Garage, azioni: AzioniDati, onImpostazioni: () -> Unit) {
     if (modifiche == 0 || invito <= salvatoFino) return
     if (sync.attiva) {
         if (sync.ferma(System.currentTimeMillis())) {
-            Riga(stringResource(R.string.sync_ferma), stringResource(R.string.sync_ferma_sotto), onImpostazioni, app.copie::chiudiInvito, null)
+            RigaProposta(stringResource(R.string.sync_ferma), stringResource(R.string.sync_ferma_sotto), onImpostazioni, app.copie::chiudiInvito)
         }
         return
     }
-    Riga(stringResource(R.string.copia_salva), testoModifiche(modifiche, salvatoFino), onImpostazioni, app.copie::chiudiInvito, azioni.salva)
+    RigaProposta(
+        stringResource(R.string.copia_salva), testoModifiche(modifiche, salvatoFino), onImpostazioni, app.copie::chiudiInvito,
+        stringResource(R.string.azione_salva), azioni.salva,
+    )
 }
 
 /** Senza rete per qualche giorno è normale; un file sbagliato o di un'app più nuova invece non si risolve da solo. */
@@ -144,17 +150,18 @@ private fun testoModifiche(modifiche: Int, salvatoFino: Long): String = when {
     else -> pluralStringResource(R.plurals.copia_modifiche, modifiche, modifiche)
 }
 
+/** Una riga in cima alla casa che propone qualcosa e si può chiudere. */
 @Composable
-private fun Riga(titolo: String, sotto: String, onClick: () -> Unit, onChiudi: () -> Unit, onSalva: (() -> Unit)?) {
+fun RigaProposta(titolo: String, sotto: String, onClick: (() -> Unit)?, onChiudi: () -> Unit, pulsante: String? = null, onPulsante: () -> Unit = {}) {
     Surface(
-        onClick = onClick,
+        onClick = onClick ?: onPulsante,
         color = cardColor,
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
     ) {
         Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             ConPulsante(
-                pulsante = { if (onSalva != null) FilledTonalButton(onSalva) { Text(stringResource(R.string.azione_salva)) } },
+                pulsante = { if (pulsante != null) FilledTonalButton(onPulsante) { Text(pulsante) } },
                 modifier = Modifier.weight(1f),
             ) {
                 Text(titolo, style = MaterialTheme.typography.titleMedium)
@@ -171,13 +178,20 @@ private fun Riga(titolo: String, sotto: String, onClick: () -> Unit, onChiudi: (
 }
 
 @Composable
-fun ImpostazioniScreen(garage: Garage, azioni: AzioniDati, onIndietro: () -> Unit, onArchivio: () -> Unit) {
+fun ImpostazioniScreen(
+    garage: Garage,
+    azioni: AzioniDati,
+    onAvvisi: (Boolean, Boolean) -> Unit,
+    onIndietro: () -> Unit,
+    onArchivio: () -> Unit,
+) {
     val app = LocalContext.current.app
     val sync by app.sync.stato.collectAsState()
     val salvatoFino by app.copie.salvatoFino.collectAsState()
     var mostraSync by rememberSaveable { mutableStateOf(false) }
     val haAuto = garage.attive.isNotEmpty() || garage.archiviate.isNotEmpty()
     Schermata(testata = { Testata(stringResource(R.string.impostazioni), onIndietro = onIndietro) }) {
+        item { SezioneAvvisi(onAvvisi) }
         item { TitoloSezione(stringResource(R.string.dati_sezione)) }
         if (haAuto) {
             item {
@@ -295,6 +309,7 @@ fun DialogoRipristino(garage: Garage) {
 
 private fun CantaCarApp.ripristina(copia: Copia.Contenuto, modo: Ripristino) = conMessaggio {
     try {
+        avvisi.proponi()
         if (copie.ripristina(copia, modo)) R.string.ripristino_fatto else R.string.ripristino_niente
     } catch (_: IOException) {
         R.string.errore_salvataggio

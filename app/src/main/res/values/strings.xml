@@ -191,7 +191,6 @@
     <string name="km_contrasto_intervento">Quel numero viene da un lavoro nello storico: se è sbagliato, correggilo lì.</string>
     <string name="km_salva_stesso">Salva lo stesso</string>
     <string name="km_elimina_lettura">Elimina la lettura sbagliata</string>
-    <string name="km_salvati">Km aggiornati</string>
 
     <!-- Lavoro fatto -->
     <string name="fatto_titolo">Lavoro fatto</string>
@@ -249,7 +248,6 @@
     <string name="lavoro_eliminato">Lavoro tolto dal piano</string>
 
     <!-- Intervallo e lavori personali -->
-    <string name="voce_intervallo">Ogni quanto</string>
     <string name="voce_nuova">Nuovo lavoro</string>
     <string name="voce_cosa">Cosa vuoi ricordare?</string>
     <string name="voce_assicurazione">Assicurazione</string>
@@ -375,4 +373,28 @@
 
     <string name="info_sezione">Informazioni</string>
     <string name="info_versione">CantaCar %s</string>
+
+    <!-- Avvisi -->
+    <string name="auto_letti_stima">%1$s, oggi circa %2$s</string>
+    <string name="avvisi_sezione">Avvisi</string>
+    <string name="avvisi_scadenze">Scadenze</string>
+    <string name="avvisi_scadenze_sotto">Quando un lavoro si avvicina e quando scade</string>
+    <string name="avvisi_km">Promemoria km</string>
+    <string name="avvisi_km_sotto">Una volta al mese, se non li hai aggiornati</string>
+    <string name="avvisi_proposta">Vuoi gli avvisi?</string>
+    <string name="avvisi_proposta_sotto">Quando un lavoro si avvicina e quando scade</string>
+    <string name="avvisi_attiva">Attiva</string>
+    <string name="avvisi_negati">Avvisi bloccati da Android. Puoi sbloccarli dalle Impostazioni di CantaCar.</string>
+    <string name="avvisi_bloccati">Avvisi bloccati da Android</string>
+    <string name="avvisi_bloccati_sotto">Tocca per sbloccarli nelle impostazioni del telefono</string>
+    <string name="avviso_uno">%1$s: %2$s</string>
+    <string name="avviso_molti">%1$s: %2$d lavori</string>
+    <string name="avviso_riga">%1$s: %2$s</string>
+    <string name="avviso_legge">%s (obbligo di legge)</string>
+    <string name="avviso_km">%s: quanti km ha adesso?</string>
+    <plurals name="avviso_altri">
+        <item quantity="one">e un altro lavoro</item>
+        <item quantity="many">e altri %d lavori</item>
+        <item quantity="other">e altri %d lavori</item>
+    </plurals>
 </resources>

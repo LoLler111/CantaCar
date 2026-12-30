@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.cantacar.R
+import dev.cantacar.app
 import dev.cantacar.calcolo.chiave
 import dev.cantacar.data.Auto
 import dev.cantacar.data.Garage
@@ -85,6 +86,12 @@ private val PercorsoSaver = listSaver<List<Pagina>, String>(
     restore = { testi -> testi.chunked(4).map { (tipo, auto, arg, oggi) -> Pagina(Tipo.valueOf(tipo), auto, arg, oggi.toBoolean()) } },
 )
 
+/** Le pagine in cui si scrive qualcosa. */
+private val MODULI = setOf(Tipo.NUOVA_AUTO, Tipo.MODIFICA_AUTO, Tipo.FATTO, Tipo.INTERVENTO, Tipo.VOCE)
+
+/** Cosa aprire dopo aver toccato un avviso: la scheda dell'auto, con [km] anche il foglio dei km. */
+data class Richiesta(val autoId: String, val km: Boolean)
+
 private const val ANNULLA_MS = 10_000L
 
 /**
@@ -92,7 +99,14 @@ private const val ANNULLA_MS = 10_000L
  * senza auto, la scheda con una sola, il garage con due o più.
  */
 @Composable
-fun App(garage: Garage, repository: GarageRepository, aggiornamento: @Composable () -> Unit) {
+fun App(
+    garage: Garage,
+    repository: GarageRepository,
+    /** L'avviso appena toccato, o `null`. */
+    richiesta: Richiesta?,
+    onRichiesta: () -> Unit,
+    aggiornamento: @Composable () -> Unit,
+) {
     var percorso by rememberSaveable(stateSaver = PercorsoSaver) { mutableStateOf(emptyList()) }
     var kmDi by rememberSaveable { mutableStateOf<String?>(null) }
     var salvataggio by remember { mutableStateOf(false) }
@@ -104,6 +118,7 @@ fun App(garage: Garage, repository: GarageRepository, aggiornamento: @Composable
     val oggi = oggi()
     val adesso = { System.currentTimeMillis() }
     val dati = rememberAzioniDati()
+    val impostaAvvisi = rememberImpostaAvvisi()
 
     fun vai(pagina: Pagina) {
         percorso = percorso + pagina
@@ -148,38 +163,57 @@ fun App(garage: Garage, repository: GarageRepository, aggiornamento: @Composable
     val avviso = @Composable {
         Column {
             aggiornamento()
+            RigaAvvisi(garage, impostaAvvisi)
             RigaCopia(garage, dati, impostazioni)
         }
     }
     val archivio = { vai(Pagina(Tipo.ARCHIVIO)) }.takeIf { garage.archiviate.isNotEmpty() || garage.cestino.isNotEmpty() }
 
+    LaunchedEffect(richiesta) {
+        val auto = garage.attive.firstOrNull { it.id == richiesta?.autoId }
+        if (richiesta != null) onRichiesta()
+        if (auto == null) return@LaunchedEffect
+        // Con un modulo aperto si resta lì: ciò che si stava scrivendo non si perde.
+        if (percorso.none { it.tipo in MODULI }) {
+            aCasa()
+            if (garage.attive.size > 1) vai(Pagina(Tipo.AUTO, auto.id))
+        }
+        if (richiesta?.km == true) kmDi = auto.id
+    }
+
     @Composable
-    fun scheda(auto: Auto, onIndietro: (() -> Unit)?, avviso: @Composable () -> Unit) = AutoScreen(
-        garage, auto, oggi, onIndietro,
-        AzioniAuto(
-            km = { kmDi = auto.id },
-            fatto = { vai(Pagina(Tipo.FATTO, auto.id, it?.chiave.orEmpty(), oggi = true)) },
-            lavoro = { vai(Pagina(Tipo.LAVORO, auto.id, it.id)) },
-            verifica = { vai(Pagina(Tipo.VERIFICA, auto.id)) },
-            storico = { vai(Pagina(Tipo.STORICO, auto.id)) },
-            nonSeguiti = { vai(Pagina(Tipo.NON_SEGUITI, auto.id)) },
-            nuovoLavoro = { vai(Pagina(Tipo.VOCE, auto.id)) },
-            modifica = { vai(Pagina(Tipo.MODIFICA_AUTO, auto.id)) },
-            aggiungiAuto = { vai(Pagina(Tipo.NUOVA_AUTO)) },
-            archivia = {
-                esegui(res.getString(R.string.auto_archiviata, auto.nome), { it.archivia(auto.id, false, adesso()) }, ::aCasa) {
-                    it.archivia(auto.id, true, adesso())
-                }
-            },
-            elimina = {
-                esegui(res.getString(R.string.auto_cestinata, auto.nome), { it.togliDalCestino(auto.id, adesso()) }, ::aCasa) {
-                    it.cestina(auto.id, adesso())
-                }
-            },
-            impostazioni = impostazioni,
-        ),
-        avviso,
-    )
+    fun scheda(auto: Auto, onIndietro: (() -> Unit)?, avviso: @Composable () -> Unit) {
+        LifecycleResumeEffect(auto.id) {
+            context.app.avvisi.visti(auto.id)
+            onPauseOrDispose {}
+        }
+        AutoScreen(
+            garage, auto, oggi, onIndietro,
+            AzioniAuto(
+                km = { kmDi = auto.id },
+                fatto = { vai(Pagina(Tipo.FATTO, auto.id, it?.chiave.orEmpty(), oggi = true)) },
+                lavoro = { vai(Pagina(Tipo.LAVORO, auto.id, it.id)) },
+                verifica = { vai(Pagina(Tipo.VERIFICA, auto.id)) },
+                storico = { vai(Pagina(Tipo.STORICO, auto.id)) },
+                nonSeguiti = { vai(Pagina(Tipo.NON_SEGUITI, auto.id)) },
+                nuovoLavoro = { vai(Pagina(Tipo.VOCE, auto.id)) },
+                modifica = { vai(Pagina(Tipo.MODIFICA_AUTO, auto.id)) },
+                aggiungiAuto = { vai(Pagina(Tipo.NUOVA_AUTO)) },
+                archivia = {
+                    esegui(res.getString(R.string.auto_archiviata, auto.nome), { it.archivia(auto.id, false, adesso()) }, ::aCasa) {
+                        it.archivia(auto.id, true, adesso())
+                    }
+                },
+                elimina = {
+                    esegui(res.getString(R.string.auto_cestinata, auto.nome), { it.togliDalCestino(auto.id, adesso()) }, ::aCasa) {
+                        it.cestina(auto.id, adesso())
+                    }
+                },
+                impostazioni = impostazioni,
+            ),
+            avviso,
+        )
+    }
 
     @Composable
     fun casa() {
@@ -205,6 +239,7 @@ fun App(garage: Garage, repository: GarageRepository, aggiornamento: @Composable
                 // L'id nasce con il modulo: premere due volte non crea due auto.
                 val id = rememberSaveable { Garage.nuovoId() }
                 val apriAuto = {
+                    context.app.avvisi.proponi()
                     aCasa()
                     vai(Pagina(Tipo.AUTO, id))
                 }
@@ -217,7 +252,7 @@ fun App(garage: Garage, repository: GarageRepository, aggiornamento: @Composable
                 onRipristina = { a -> esegui { it.togliDalCestino(a.id, adesso()) } },
                 onPerSempre = { a -> esegui { it.eliminaPerSempre(a.id, adesso()) } },
             )
-            p.tipo == Tipo.IMPOSTAZIONI -> ImpostazioniScreen(garage, dati, ::indietro) { vai(Pagina(Tipo.ARCHIVIO)) }
+            p.tipo == Tipo.IMPOSTAZIONI -> ImpostazioniScreen(garage, dati, impostaAvvisi, ::indietro) { vai(Pagina(Tipo.ARCHIVIO)) }
             auto == null -> Sparita(::indietro)
             p.tipo == Tipo.AUTO -> scheda(auto, ::indietro) {}
             p.tipo == Tipo.MODIFICA_AUTO -> ModuloScreen(

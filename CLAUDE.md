@@ -91,6 +91,21 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
   sincronizzazione attiva compare solo «Sincronizzazione ferma», se non riesce da 3 giorni o il file non va bene.
 - La copia automatica di Android esclude `sync.xml`: il permesso sul file non passa a un altro telefono.
 
+## Avvisi
+
+- Un controllo al giorno verso le 10 con `AlarmManager`, senza WorkManager e senza sveglie esatte. Le regole
+  sono in `avvisi/Regole.kt` (Kotlin puro), `avvisi/Avvisi.kt` è la parte Android.
+- Ogni scadenza avvisa due volte: quando entra in scadenza e quando scade. Dopo un «Fatto» si ricomincia.
+- Al massimo un avviso al giorno per auto: i lavori dello stesso giorno stanno insieme. Tacciono le auto in
+  archivio o nel cestino e i lavori da verificare.
+- Promemoria km: ultima lettura vecchia di un mese, una volta al mese, solo se c'è un lavoro a km. Se lo
+  stesso giorno c'è una scadenza, passa al giorno dopo.
+- Con la sincronizzazione attiva prima si rilegge il file: un lavoro segnato altrove non deve avvisare.
+- Avvisi bloccati da Android: niente viene segnato come già detto.
+- Si propongono con una riga dopo aver aggiunto un'auto; il permesso si chiede solo accendendoli.
+- Un avviso resta sullo schermo per giorni: solo date e km, mai «domani» o «tra 21 giorni».
+- Toccare un avviso con un modulo aperto non lo chiude.
+
 ## Calcolo delle scadenze (Kotlin puro, senza Android, tutto testato)
 
 1. Partenza = ultimo intervento della voce; se "mai fatto", inizio del componente.

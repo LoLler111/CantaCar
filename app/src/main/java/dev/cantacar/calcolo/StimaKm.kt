@@ -17,6 +17,9 @@ class StimaKm(
         return (ultima.km + giorni * (kmAlGiorno ?: 0.0)).toInt()
     }
 
+    /** I km di [giorno] da mostrare con "circa", arrotondati. `null` se non dicono più dell'ultima lettura. */
+    fun circa(giorno: LocalDate): Int? = (kmAl(giorno) / 50 * 50).takeIf { it > ultima.km }
+
     /** Quando si arriva a [km], anche nel passato. `null` senza una media o oltre un secolo. */
     fun dataPer(km: Int): LocalDate? {
         val giorni = ceil((km - ultima.km) / (kmAlGiorno ?: return null))

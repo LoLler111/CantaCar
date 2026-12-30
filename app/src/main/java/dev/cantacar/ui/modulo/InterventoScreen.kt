@@ -129,7 +129,7 @@ fun InterventoScreen(
     val elenco = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
-    val stima = remember(garage, oggi) { StimaKm.di(garage, auto.id)?.kmAl(oggi) }
+    val stima = remember(garage, oggi) { StimaKm.di(garage, auto.id) }
 
     ModuloSemplice(
         stringResource(if (onElimina == null) R.string.fatto_titolo else R.string.fatto_modifica), auto.nome, m != partenza, onChiudi, elenco,
@@ -140,7 +140,10 @@ fun InterventoScreen(
         item(key = "km") {
             // La stima è solo un aiuto: scriverla da soli la farebbe passare per una lettura vera.
             val aiuto = stima?.takeIf { m.data == partenza.data && partenza.data.isNotEmpty() && onElimina == null }
-                ?.let { stringResource(R.string.km_stima, Formati.km(it)) }
+                ?.let { s ->
+                    s.circa(oggi)?.let { stringResource(R.string.km_stima, Formati.km(it)) }
+                        ?: stringResource(R.string.km_ultima, Formati.km(s.ultima.km), Formati.ilGiorno(s.ultima.data, oggi))
+                }
             CampoNumero(m.km, { m = m.copy(km = it) }, stringResource(R.string.lavori_km), aiuto = aiuto)
         }
         item { TitoloSezione(stringResource(R.string.fatto_cosa)) }
@@ -317,8 +320,8 @@ fun FoglioKm(
                     if (contrasto.origine == OrigineLettura.INTERVENTO) add(stringResource(R.string.km_contrasto_intervento))
                 } else if (ultima != null) {
                     add(stringResource(R.string.km_ultima, Formati.km(ultima.km), Formati.ilGiorno(ultima.data, oggi)))
-                    val stima = StimaKm.di(garage, auto.id)?.kmAl(oggi)
-                    if (stima != null && stima > ultima.km) add(stringResource(R.string.km_stima, Formati.km(stima)))
+                    val stima = StimaKm.di(garage, auto.id)?.circa(oggi)
+                    if (stima != null) add(stringResource(R.string.km_stima, Formati.km(stima)))
                 }
             }
             TestoErrore(frasi.joinToString(" "), errore = avvisa)

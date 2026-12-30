@@ -39,6 +39,7 @@ import dev.cantacar.calcolo.Lavoro
 import dev.cantacar.calcolo.Motivo
 import dev.cantacar.calcolo.Scadenza
 import dev.cantacar.calcolo.Stato
+import dev.cantacar.calcolo.StimaKm
 import dev.cantacar.calcolo.scadenze
 import dev.cantacar.data.Auto
 import dev.cantacar.data.Garage
@@ -87,8 +88,11 @@ fun AutoScreen(garage: Garage, auto: Auto, oggi: LocalDate, onIndietro: (() -> U
                     Column(Modifier.semantics(mergeDescendants = true) {}) {
                         Text(Formati.km(lettura?.km ?: 0), style = MaterialTheme.typography.titleLarge)
                         if (lettura != null) {
+                            // Dopo un mese la lettura da sola inganna: accanto c'è la stima.
+                            val stima = if (lettura.data.plusMonths(1) <= oggi) StimaKm.di(garage, auto.id)?.circa(oggi) else null
+                            val letti = stringResource(R.string.auto_letti, Formati.ilGiorno(lettura.data, oggi))
                             Text(
-                                stringResource(R.string.auto_letti, Formati.ilGiorno(lettura.data, oggi)),
+                                if (stima == null) letti else stringResource(R.string.auto_letti_stima, letti, Formati.km(stima)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

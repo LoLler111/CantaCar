@@ -2,6 +2,7 @@ package dev.cantacar
 
 import android.app.Application
 import android.content.Context
+import dev.cantacar.avvisi.Avvisi
 import dev.cantacar.data.Copie
 import dev.cantacar.data.GarageFile
 import dev.cantacar.data.GarageRepository
@@ -26,6 +27,8 @@ class CantaCarApp : Application() {
     val copie: Copie by lazy { Copie(this, garage) }
 
     val sync: Sync by lazy { Sync(this, garage, copie, appScope) }
+
+    val avvisi: Avvisi by lazy { Avvisi(this, garage, { sync }, appScope) }
 
     val updater: AppUpdater by lazy { AppUpdater(appScope, cacheDir) }
 

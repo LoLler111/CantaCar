@@ -68,11 +68,14 @@ fun Resources.alimentazione(garage: Garage, auto: Auto): String {
     return getString(R.string.auto_con_gas, carburante, getString(gas).let { if (it.all(Char::isUpperCase)) it else it.lowercase() })
 }
 
-/** "entro il 20 gennaio, tra 21 giorni", "a 73.000 km, circa a marzo". Vuota se è da verificare. */
-fun Resources.quando(s: Scadenza, oggi: LocalDate): String = when {
+/**
+ * "entro il 20 gennaio, tra 21 giorni", "a 73.000 km, circa a marzo". Vuota se è da verificare.
+ * Negli avvisi, che restano sullo schermo per giorni, [preciso] è `false`: niente "domani" o "tra 21 giorni".
+ */
+fun Resources.quando(s: Scadenza, oggi: LocalDate, preciso: Boolean = true): String = when {
     s.stato == Stato.DA_VERIFICARE -> ""
     s.vinconoIKm -> quandoKm(s, oggi)
-    s.data != null -> quandoData(s, s.data, oggi)
+    s.data != null -> quandoData(s, s.data, oggi, preciso)
     else -> ""
 }
 
@@ -90,10 +93,11 @@ private fun Resources.quandoKm(s: Scadenza, oggi: LocalDate): String {
     }
 }
 
-private fun Resources.quandoData(s: Scadenza, data: LocalDate, oggi: LocalDate): String {
+private fun Resources.quandoData(s: Scadenza, data: LocalDate, oggi: LocalDate, preciso: Boolean): String {
     val giorni = s.giorniMancanti ?: 0
     return when {
         giorni < 0 -> getString(R.string.quando_data_passata, Formati.ilGiorno(data, oggi))
+        !preciso -> getString(R.string.quando_data, Formati.ilGiorno(data, oggi))
         giorni == 0L -> getString(R.string.quando_oggi)
         giorni == 1L -> getString(R.string.quando_domani)
         s.stato == Stato.IN_SCADENZA -> getString(R.string.quando_data_tra, Formati.ilGiorno(data, oggi), giorni)
