@@ -26,6 +26,9 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // Il lettore del libretto è codice nativo: solo i processori dei telefoni, così l'APK resta piccolo.
+        // Per provare una release sull'emulatore: -Pabi=x86_64 (mai da distribuire).
+        ndk.abiFilters += providers.gradleProperty("abi").orNull?.split(",") ?: listOf("arm64-v8a", "armeabi-v7a")
     }
 
     signingConfigs {
@@ -42,6 +45,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Per l'emulatore di Android Studio.
+            ndk.abiFilters += "x86_64"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -83,6 +90,8 @@ android {
     }
 
     packaging {
+        // Librerie native compresse: l'APK si scarica da GitHub così com'è, e pesa la metà.
+        jniLibs.useLegacyPackaging = true
         resources {
             excludes += listOf(
                 "/META-INF/{AL2.0,LGPL2.1}",
@@ -102,6 +111,10 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.compose)
+    implementation(libs.tesseract)
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json)

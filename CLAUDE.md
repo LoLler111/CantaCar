@@ -41,10 +41,11 @@ Confermato il 30/12/2026:
   15/11, estive entro il 15/05, date modificabili.
 - **Backup consigliato a ogni avvio** con una riga (mai una finestra) se ci sono modifiche non salvate;
   non compare con la sincronizzazione attiva.
+- **OCR con Tesseract** (31/12/2026). La foto del libretto si scatta o **si sceglie dalla galleria**.
 
 ## Aperto
 
-- Motore OCR (vedi "OCR").
+- Lettura mai provata su un libretto vero: i codici stampati potrebbero stare in modo diverso.
 - Decorrenza dei 10 anni del serbatoio GPL: da confermare con un installatore prima di pubblicare.
 
 ## Modello dati
@@ -201,19 +202,23 @@ bloccano. Il modulo sopravvive alla chiusura dell'app da parte di Android.
 
 ## OCR
 
+- Motore: **Tesseract** (Tesseract4Android da JitPack, modello `ita` negli asset), solo in `ocr/Motore.kt`. ML Kit
+  leggeva poco meglio ma pesava di più e manda dati d'uso a Google.
+- Strada: `Foto` → `Grigia` (pulizia, verso, pendenza) → `Motore` (parole con posizione) → `leggiLibretto`
+  (campi) → `ModuloAuto.compila`. Tutto tranne `Foto` e `Motore` è Kotlin puro e testato.
 - Campi del libretto (codici europei): A targa, B prima immatricolazione, D.1 marca, D.3 modello,
-  E telaio, P.1 cilindrata, P.2 potenza kW, P.3 carburante, P.5 tipo motore.
-- **Mai leggere, salvare o registrare nei log i campi C (nome e indirizzo).** La foto si elimina
-  appena finita la lettura e l'elaborazione resta sul telefono.
-- Il telaio ha 17 caratteri e non usa I, O, Q. Controllare anche il formato della targa, accettando
-  però le targhe vecchie o straniere dopo conferma.
+  E telaio, P.1 cilindrata, P.2 potenza kW, P.3 carburante, P.5 tipo motore. (I) non è la prima immatricolazione.
+- **Mai leggere, salvare o registrare nei log i campi C (nome e indirizzo).** Si buttano per primi; dal parser
+  escono solo i campi di `Dato`. Senza i codici non si sa cosa è C: si chiede un'altra foto, non si indovina.
+- La foto non va mai su disco: lo scatto resta in memoria, quella della galleria si legge da dove sta.
+- Un campo sicuro ha codice, formato e fiducia buoni; targa, telaio e motore si leggono due volte e devono
+  coincidere. Gli altri hanno il bordo giallo. Peggio di un campo vuoto c'è solo un errore dato per sicuro.
+- Ciò che ha scritto l'utente non si sostituisce: resta e si mostra «Sul libretto leggo…». Una seconda foto
+  completa la prima.
+- Il telaio ha 17 caratteri, non usa I, O, Q e finisce con 4 cifre. Targhe vecchie o straniere valgono dopo conferma.
 - Il GPL aggiunto dopo può comparire solo su un'etichetta: P.3 può restare "benzina".
-- Parser separato dal motore OCR (`testo + posizioni → campi`), testato con testi inventati.
-- Motore da decidere **prima** della fase OCR. ML Kit è comodo e lavora sul telefono, ma invia a
-  Google dati diagnostici sull'uso: va dichiarato nella "Sicurezza dei dati" del Play e contrasta
-  con il principio "nessuna analytics". Confrontare ML Kit incluso, ML Kit via Play Services e
-  Tesseract su peso dell'APK, precisione e privacy, poi chiedere all'utente.
 - Foto di libretti veri solo in `privato/` (ignorata da git). Mai nel repo, nei test o nelle issue.
+- L'APK ha solo le librerie per arm64 e armv7. Release per l'emulatore: `-Pabi=x86_64`, mai da distribuire.
 
 ## Stack
 

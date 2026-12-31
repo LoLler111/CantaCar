@@ -16,3 +16,5 @@ Servono JDK 21 e l'SDK Android.
 ## Licenza
 
 [GPL-3.0](LICENSE). Il carattere dei titoli è Baloo 2, con [licenza SIL OFL](fonts/OFL-Baloo2.txt).
+Il libretto si legge con [Tesseract](https://github.com/tesseract-ocr/tesseract) e il suo modello italiano, tramite
+[Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android): licenza Apache 2.0.

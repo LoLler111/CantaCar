@@ -1,6 +1,7 @@
 package dev.cantacar.ui.modulo
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.imePadding
@@ -13,6 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,21 +24,28 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.cantacar.R
+import dev.cantacar.app
 import dev.cantacar.calcolo.Lavoro
 import dev.cantacar.data.Cambio
 import dev.cantacar.data.Carburante
 import dev.cantacar.modulo.Campo
+import dev.cantacar.modulo.DalLibretto
 import dev.cantacar.modulo.Errore
 import dev.cantacar.modulo.Gas
 import dev.cantacar.modulo.ModuloAuto
 import dev.cantacar.modulo.Passo
 import dev.cantacar.modulo.Risposta
 import dev.cantacar.modulo.UltimaVolta
+import dev.cantacar.modulo.compila
+import dev.cantacar.ocr.Dato
+import dev.cantacar.ocr.LettoreLibretto
+import dev.cantacar.ui.Brand
 import dev.cantacar.ui.CampoData
 import dev.cantacar.ui.CampoNumero
 import dev.cantacar.ui.CampoTesto
@@ -79,6 +89,12 @@ fun ModuloScreen(
     var indice by rememberSaveable { mutableStateOf(0) }
     var mostraErrori by rememberSaveable { mutableStateOf(false) }
     var confermaUscita by rememberSaveable { mutableStateOf(false) }
+    var dal by rememberSaveable(stateSaver = DalLibrettoSaver) { mutableStateOf(DalLibretto()) }
+    val lettore = LocalContext.current.app.libretto
+    // Un modulo appena aperto non eredita la lettura di un altro; dopo una rotazione invece continua.
+    rememberSaveable { lettore.annulla(); true }
+    val lettura by lettore.stato.collectAsState()
+    val fonte = rememberFonteFoto()
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     // Uno stato per passo: ogni passo si apre dall'inizio.
@@ -96,8 +112,13 @@ fun ModuloScreen(
         indice = a
     }
 
+    fun esci() {
+        lettore.annulla()
+        onChiudi()
+    }
+
     fun indietro() {
-        if (indice > 0) vai(indice - 1) else if (modulo != partenza) confermaUscita = true else onChiudi()
+        if (indice > 0) vai(indice - 1) else if (modulo != partenza) confermaUscita = true else esci()
     }
 
     fun avanti() {
@@ -115,8 +136,17 @@ fun ModuloScreen(
         }
     }
 
+    LaunchedEffect(lettura) {
+        val letto = lettura as? LettoreLibretto.Stato.Letto ?: return@LaunchedEffect
+        modulo.compila(letto.dati, dal).let { (m, d) ->
+            modulo = m
+            dal = d
+        }
+        lettore.preso()
+    }
+
     BackHandler { indietro() }
-    if (confermaUscita) ConfermaUscita(onEsci = onChiudi, onResta = { confermaUscita = false })
+    if (confermaUscita) ConfermaUscita(onEsci = ::esci, onResta = { confermaUscita = false })
 
     val titolo = when (passo) {
         Passo.DATI -> if (nuova) R.string.modulo_nuova else R.string.azione_modifica_dati
@@ -137,8 +167,11 @@ fun ModuloScreen(
     ) {
         val visibili = if (mostraErrori) errori else emptyMap()
         when (passo) {
-            Passo.DATI -> dati(modulo, visibili, nuova) { modulo = it }
-            Passo.USO -> uso(modulo, visibili) { modulo = it }
+            Passo.DATI -> {
+                item(key = "libretto") { RiquadroLibretto(lettura, dal, fonte, lettore::annulla) }
+                dati(modulo, visibili, nuova, dal) { modulo = it }
+            }
+            Passo.USO -> uso(modulo, visibili, dal) { modulo = it }
             Passo.LAVORI -> lavori(modulo, lavori, oggi, mostraErrori) { modulo = it }
         }
         item(key = "avanti") {
@@ -152,7 +185,7 @@ fun ModuloScreen(
                     },
                 ),
                 onClick = ::avanti,
-                enabled = !salvataggio,
+                enabled = !salvataggio && lettura !is LettoreLibretto.Stato.Leggo,
             )
         }
     }
@@ -163,11 +196,12 @@ private fun posizione(campo: Campo, m: ModuloAuto, nuova: Boolean): Int {
     // Dopo la domanda sul gas: quando, poi collaudo, km e nota se montato dopo, poi le bombole.
     val finoAlMontaggio = if (m.gasDiFabbrica == false) 5 else 2
     return when (campo) {
-        Campo.NOME, Campo.GAS -> 0
-        Campo.CARBURANTE, Campo.GAS_QUANDO -> 1
-        Campo.KM, Campo.GAS_DATA -> 2
-        Campo.GAS_KM -> 3
-        Campo.IMMATRICOLAZIONE -> if (nuova) 5 else 4
+        Campo.GAS -> 0
+        // Prima del nome c'è il riquadro del libretto.
+        Campo.NOME, Campo.GAS_QUANDO -> 1
+        Campo.CARBURANTE, Campo.GAS_DATA -> 2
+        Campo.KM, Campo.GAS_KM -> 3
+        Campo.IMMATRICOLAZIONE -> if (nuova) 6 else 5
         Campo.BOMBOLE -> finoAlMontaggio
         Campo.GOMME -> when {
             !m.chiediGas -> 0
@@ -215,8 +249,9 @@ private fun <T> Domanda(
     onScelta: (T) -> Unit,
     aiuto: String? = null,
     errore: String? = null,
+    avviso: String? = null,
 ) {
-    Riquadro {
+    Riquadro(if (avviso != null) Modifier.border(2.dp, Brand.Giallo, MaterialTheme.shapes.medium) else Modifier) {
         Text(titolo, style = MaterialTheme.typography.titleMedium)
         if (aiuto != null) {
             Text(aiuto, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -224,11 +259,17 @@ private fun <T> Domanda(
         // Al massimo tre risposte per riga, due con i caratteri grandi: le parole non si spezzano.
         val perRiga = if (LocalDensity.current.fontScale > 1.3f) 2 else 3
         for (riga in opzioni.chunked(perRiga)) Scelta(riga, scelta, onScelta, Modifier.padding(top = 6.dp), errore != null)
-        if (errore != null) TestoErrore(errore)
+        (errore ?: avviso)?.let { TestoErrore(it, errore != null) }
     }
 }
 
-private fun LazyListScope.dati(m: ModuloAuto, errori: Map<Campo, Errore>, nuova: Boolean, cambia: (ModuloAuto) -> Unit) {
+private fun LazyListScope.dati(
+    m: ModuloAuto,
+    errori: Map<Campo, Errore>,
+    nuova: Boolean,
+    dal: DalLibretto,
+    cambia: (ModuloAuto) -> Unit,
+) {
     item(key = "nome") {
         CampoTesto(
             m.nome, { cambia(m.copy(nome = it.take(40))) }, stringResource(R.string.campo_nome),
@@ -243,6 +284,7 @@ private fun LazyListScope.dati(m: ModuloAuto, errori: Map<Campo, Errore>, nuova:
             { cambia(m.copy(carburante = it)) },
             aiuto = stringResource(R.string.campo_carburante_aiuto),
             errore = testo(errori[Campo.CARBURANTE]),
+            avviso = avviso(dal, Dato.CARBURANTE, m),
         )
     }
     if (nuova) {
@@ -256,36 +298,37 @@ private fun LazyListScope.dati(m: ModuloAuto, errori: Map<Campo, Errore>, nuova:
         CampoData(
             m.immatricolazione, { cambia(m.copy(immatricolazione = it)) }, stringResource(R.string.campo_immatricolazione),
             errore = testo(errori[Campo.IMMATRICOLAZIONE]), aiuto = stringResource(R.string.campo_data_formato),
+            avviso = avviso(dal, Dato.IMMATRICOLAZIONE, m),
         )
     }
     item(key = "marca") {
         Affiancati(
-            { CampoTesto(m.marca, { cambia(m.copy(marca = it.take(40))) }, stringResource(R.string.campo_marca), it) },
-            { CampoTesto(m.modello, { cambia(m.copy(modello = it.take(40))) }, stringResource(R.string.campo_modello), it) },
+            { CampoTesto(m.marca, { cambia(m.copy(marca = it.take(40))) }, stringResource(R.string.campo_marca), it, avviso = avviso(dal, Dato.MARCA, m)) },
+            { CampoTesto(m.modello, { cambia(m.copy(modello = it.take(40))) }, stringResource(R.string.campo_modello), it, avviso = avviso(dal, Dato.MODELLO, m)) },
         )
     }
     item(key = "targa") {
         CampoTesto(
             m.targa, { cambia(m.copy(targa = sigla(it).take(12))) }, stringResource(R.string.campo_targa), tastiera = tastieraSigle,
-            avviso = stringResource(R.string.campo_targa_avviso).takeIf { m.targa.length >= 5 && ModuloAuto.targaInsolita(m.targa) },
+            avviso = avviso(dal, Dato.TARGA, m) ?: stringResource(R.string.campo_targa_avviso).takeIf { m.targa.length >= 5 && ModuloAuto.targaInsolita(m.targa) },
         )
     }
     item(key = "telaio") {
         CampoTesto(
             m.telaio, { cambia(m.copy(telaio = sigla(it).take(20))) }, stringResource(R.string.campo_telaio), tastiera = tastieraSigle,
-            avviso = stringResource(R.string.campo_telaio_avviso, m.telaio.length).takeIf { ModuloAuto.telaioInsolito(m.telaio) },
+            avviso = avviso(dal, Dato.TELAIO, m) ?: stringResource(R.string.campo_telaio_avviso, m.telaio.length).takeIf { ModuloAuto.telaioInsolito(m.telaio) },
         )
     }
     item(key = "motore") {
         Affiancati(
-            { CampoNumero(m.cilindrata, { v -> cambia(m.copy(cilindrata = v)) }, stringResource(R.string.campo_cilindrata), it, cifre = 5) },
-            { CampoNumero(m.potenzaKw, { v -> cambia(m.copy(potenzaKw = v)) }, stringResource(R.string.campo_potenza), it, cifre = 4) },
+            { CampoNumero(m.cilindrata, { v -> cambia(m.copy(cilindrata = v)) }, stringResource(R.string.campo_cilindrata), it, cifre = 5, avviso = avviso(dal, Dato.CILINDRATA, m)) },
+            { CampoNumero(m.potenzaKw, { v -> cambia(m.copy(potenzaKw = v)) }, stringResource(R.string.campo_potenza), it, cifre = 4, avviso = avviso(dal, Dato.POTENZA, m)) },
         )
     }
     item(key = "codice") {
         CampoTesto(
             m.codiceMotore, { cambia(m.copy(codiceMotore = sigla(it).take(20))) }, stringResource(R.string.campo_motore),
-            tastiera = tastieraSigle,
+            tastiera = tastieraSigle, avviso = avviso(dal, Dato.MOTORE, m),
         )
     }
 }
@@ -298,7 +341,7 @@ private fun Affiancati(primo: @Composable (Modifier) -> Unit, secondo: @Composab
     }
 }
 
-private fun LazyListScope.uso(m: ModuloAuto, errori: Map<Campo, Errore>, cambia: (ModuloAuto) -> Unit) {
+private fun LazyListScope.uso(m: ModuloAuto, errori: Map<Campo, Errore>, dal: DalLibretto, cambia: (ModuloAuto) -> Unit) {
     if (m.chiediGas) {
         item(key = "gas") {
             Domanda(
@@ -312,6 +355,7 @@ private fun LazyListScope.uso(m: ModuloAuto, errori: Map<Campo, Errore>, cambia:
                 { cambia(m.copy(gas = it)) },
                 aiuto = stringResource(R.string.gas_aiuto),
                 errore = testo(errori[Campo.GAS]),
+                avviso = avviso(dal, Dato.GAS, m),
             )
         }
         if (m.gas == Gas.GPL || m.gas == Gas.METANO) impianto(m, errori, cambia)

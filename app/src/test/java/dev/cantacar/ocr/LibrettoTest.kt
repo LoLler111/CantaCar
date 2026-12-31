@@ -1,0 +1,200 @@
+package dev.cantacar.ocr
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+/** Libretti inventati: nessun dato vero. */
+class LibrettoTest {
+    private val oggi = LocalDate.of(2026, 12, 31)
+
+    /** Una pagina scritta a griglia: due spazi separano le parole, la colonna dà la posizione. */
+    private fun pagina(vararg righe: String, fiducia: Int = 95, pendenza: Double = 0.0): List<Parola> = righe.flatMapIndexed { y, riga ->
+        Regex("\\S+").findAll(riga).map { p ->
+            val x = p.range.first * 20
+            val alto = y * 80 + (x * pendenza).toInt()
+            Parola(p.value, Zona(x, alto, x + p.value.length * 20, alto + 34), fiducia)
+        }
+    }
+
+    private fun leggi(vararg righe: String, fiducia: Int = 95, pendenza: Double = 0.0) =
+        leggiLibretto(pagina(*righe, fiducia = fiducia, pendenza = pendenza), oggi)
+
+    private fun DatiLibretto.testo(dato: Dato) = campi[dato]?.valore
+    private fun uno(riga: String, dato: Dato) = leggi(riga).campi[dato]
+
+    private val panda = arrayOf(
+        "(A) ZZ999ZZ        (B) 14/05/2019   (I) 20/06/2021      (D.1) FIAT",
+        "                                                        (D.2) 312 PXA1A 05C",
+        "(C.2.1) PROVA                                           (D.3) PANDA",
+        "(C.2.2) ESEMPIO",
+        "(C.2.3) VIA INVENTATA 1, 00000 CITTA (XX)               (E) ZFA31200003123456",
+        "                                                        (P.1) 1242     (P.2) 51,00",
+        "                                                        (P.3) BENZINA",
+        "                                                        (P.5) 169A4000",
+    )
+
+    @Test
+    fun `un libretto letto bene riempie tutti i campi senza dubbi`() {
+        val d = leggi(*panda)
+        assertEquals(
+            mapOf(
+                Dato.TARGA to "ZZ999ZZ", Dato.IMMATRICOLAZIONE to "14052019", Dato.MARCA to "Fiat", Dato.MODELLO to "Panda",
+                Dato.TELAIO to "ZFA31200003123456", Dato.CILINDRATA to "1242", Dato.POTENZA to "51", Dato.CARBURANTE to "benzina",
+                Dato.MOTORE to "169A4000",
+            ),
+            d.campi.mapValues { it.value.valore },
+        )
+        assertTrue(d.campi.values.all { it.sicuro })
+        assertTrue(d.leggibile)
+    }
+
+    @Test
+    fun `nome e indirizzo non escono mai, nemmeno se somigliano a un campo`() {
+        val d = leggi(
+            "(C.2.1) MERAVIGLIA",
+            "(C.2.2) FIAT",
+            "(C.2.3) VIA AB123CD 14/05/1970 ZFA31200003123456",
+            "(c.1.1) ROSSIGNOLA",
+            "(6.2.1) FIAT",
+            "(C.3) FIAT",
+        )
+        assertEquals(emptyMap<Dato, Letto>(), d.campi)
+        val intero = leggi(*panda).toString() + pagina(*panda)
+        for (privato in listOf("PROVA", "ESEMPIO", "VIA", "INVENTATA", "CITTA")) assertFalse(privato, intero.contains(privato, ignoreCase = true))
+    }
+
+    @Test
+    fun `una foto storta si legge lo stesso`() {
+        assertEquals(9, leggi(*panda, pendenza = 0.03).campi.size)
+        assertEquals("51", leggi(*panda, pendenza = -0.03).testo(Dato.POTENZA))
+    }
+
+    @Test
+    fun `codici letti male si riconoscono ma il valore e da controllare`() {
+        assertEquals(Letto("14052019", true), uno("(8) 14/05/2019", Dato.IMMATRICOLAZIONE)?.copy(zona = null))
+        assertEquals(Letto("14052019", false), uno("(e) 14/05/2019", Dato.IMMATRICOLAZIONE)?.copy(zona = null))
+        assertEquals("1242", uno("(P:1) 1242", Dato.CILINDRATA)?.valore)
+        assertEquals("51", uno("(P.:2) 51,00", Dato.POTENZA)?.valore)
+        assertEquals("1242", uno("(P.1)1242", Dato.CILINDRATA)?.valore)
+        assertEquals("1242", uno("P.1 1242", Dato.CILINDRATA)?.valore)
+        assertEquals(Letto("Toyota", false), uno("(p.7) TOYOTA", Dato.MARCA)?.copy(zona = null))
+    }
+
+    @Test
+    fun `un codice senza lettera si capisce da quello che gli sta sopra`() {
+        val d = leggi("(D.1) FIAT", "(D.2) 312 AXB", "(:3) PANDA", "(P.3) BENZINA", "(5) 169A4000")
+        assertEquals("Panda", d.testo(Dato.MODELLO))
+        assertEquals("169A4000", d.testo(Dato.MOTORE))
+        assertFalse(d.campi.getValue(Dato.MODELLO).sicuro)
+        assertNull(uno("(3) PANDA", Dato.MODELLO))
+    }
+
+    @Test
+    fun `la data del libretto attuale non e la prima immatricolazione`() {
+        for (codice in listOf("(I)", "(1)", "()")) assertNull(codice, uno("$codice 14/05/2019", Dato.IMMATRICOLAZIONE))
+    }
+
+    @Test
+    fun `date impossibili o future si scartano`() {
+        assertNull(uno("(B) 31/02/2019", Dato.IMMATRICOLAZIONE))
+        assertNull(uno("(B) 14/05/2029", Dato.IMMATRICOLAZIONE))
+        assertEquals("14052019", uno("(B) 14.05.2019", Dato.IMMATRICOLAZIONE)?.valore)
+        assertEquals("14052019", uno("(B) 14/ O5/2OI9", Dato.IMMATRICOLAZIONE)?.valore)
+    }
+
+    @Test
+    fun `la targa italiana si corregge dal suo formato, le altre si fanno confermare`() {
+        assertEquals(Letto("LE601VD", false), uno("(A) LEGO1VD", Dato.TARGA)?.copy(zona = null))
+        assertEquals("LE601VD", uno("(A) LEG6O1VD", Dato.TARGA)?.valore)
+        assertEquals("ZZ999ZZ", uno("(A) ZZ 999 ZZ", Dato.TARGA)?.valore)
+        assertEquals(Letto("MI1A2345", false), uno("(A) MI 1A2345", Dato.TARGA)?.copy(zona = null))
+        assertNull(uno("(A) DUE VOLUMI", Dato.TARGA))
+        // Senza il codice si riconosce dalla forma, ma non ci si fida.
+        assertEquals(Letto("ZZ999ZZ", false), uno("ZZ999ZZ", Dato.TARGA)?.copy(zona = null))
+    }
+
+    @Test
+    fun `nel telaio I, O e Q non esistono e in fondo ci sono cifre`() {
+        assertEquals("ZFA31200003123456", uno("(E) ZFA3I2OOOO31234S6", Dato.TELAIO)?.valore)
+        assertEquals("ZRF228FL52U268465", uno("(E) ZRF228FL52U268465", Dato.TELAIO)?.valore)
+        val corto = uno("(E) ZFA3120000312345", Dato.TELAIO)
+        assertEquals(Letto("ZFA3120000312345", false), corto?.copy(zona = null))
+        assertNull(uno("(E) 14/05/2019", Dato.TELAIO))
+        // L'omologazione (K) ha lettere e cifre ma non è un telaio.
+        assertNull(uno("(K) e3*2001/116*0312*12", Dato.TELAIO))
+    }
+
+    @Test
+    fun `cilindrata e potenza con punti, virgole e decimali`() {
+        for (t in listOf("1242", "1.242", "1242,00", "1.242,00", "1242 cc")) assertEquals(t, "1242", uno("(P.1) $t", Dato.CILINDRATA)?.valore)
+        for (t in listOf("51", "51,00", "51.00", "50,60")) assertEquals(t, "51", uno("(P.2) $t", Dato.POTENZA)?.valore)
+        assertNull(uno("(P.1) 12", Dato.CILINDRATA))
+        assertNull(uno("(P.2) 5100", Dato.POTENZA))
+        assertNull(uno("(P.1) -", Dato.CILINDRATA))
+    }
+
+    @Test
+    fun `il carburante e l'impianto si leggono separati`() {
+        fun coppia(testo: String) = leggi("(P.3) $testo").let { it.testo(Dato.CARBURANTE) to it.testo(Dato.GAS) }
+        assertEquals("benzina" to null, coppia("BENZ"))
+        assertEquals("benzina" to "GPL", coppia("BENZINA - GPL"))
+        assertEquals("benzina" to "METANO", coppia("BENZ/METANO"))
+        assertEquals("benzina" to "GPL", coppia("B/GPL"))
+        assertEquals("diesel" to null, coppia("GASOLIO"))
+        assertEquals("ibrida" to null, coppia("BENZINA/ELETTR"))
+        assertEquals("ibrida" to null, coppia("GASOLIO ELETTRICA"))
+        assertEquals("elettrica" to null, coppia("ELETTRICA"))
+        // Solo metano: il carburante lo dice l'utente.
+        assertEquals(null to "METANO", coppia("METANO"))
+        assertEquals(null to null, coppia("---"))
+    }
+
+    @Test
+    fun `marca e modello diventano nomi leggibili`() {
+        fun marca(t: String) = uno("(D.1) $t", Dato.MARCA)
+        assertEquals("BMW", marca("BMW")?.valore)
+        assertEquals("Alfa Romeo", marca("ALFA ROMEO")?.valore)
+        assertEquals("Mercedes-Benz", marca("MERCEDES-BENZ")?.valore)
+        assertEquals("Volkswagen", marca("VOLKSWAGEN, VW")?.valore)
+        assertEquals(Letto("Renault", false), marca("RENAUIT")?.copy(zona = null))
+        assertEquals(Letto("Inventata", false), marca("INVENTATA")?.copy(zona = null))
+        fun modello(t: String) = uno("(D.3) $t", Dato.MODELLO)?.valore
+        assertEquals("Grande Punto", modello("GRANDE PUNTO"))
+        assertEquals("Panda", modello("FIAT PANDA"))
+        assertEquals("C3", modello("C3"))
+        assertEquals("Smart", modello("SMART"))
+    }
+
+    @Test
+    fun `parole incerte danno un valore da controllare`() {
+        assertFalse(leggi(*panda, fiducia = 40).campi.values.any { it.sicuro })
+    }
+
+    @Test
+    fun `una foto qualsiasi non e un libretto`() {
+        assertFalse(leggi("SCONTRINO", "TOTALE 12,50", "GRAZIE").leggibile)
+        assertFalse(leggiLibretto(emptyList(), oggi).leggibile)
+    }
+
+    @Test
+    fun `si capisce se vale la pena di girare la foto`() {
+        assertTrue(giaDritta(pagina("REPUBBLICA ITALIANA CARTA DI CIRCOLAZIONE")))
+        assertFalse(giaDritta(pagina("REPUBBLICA ITALIANA CARTA DI CIRCOLAZIONE", fiducia = 60)))
+        assertFalse(giaDritta(pagina("08/SST 00000 VIVINIANI (2°S) 8ES'E")))
+    }
+
+    @Test
+    fun `la seconda lettura conferma o mette in dubbio`() {
+        val zona = Zona(0, 0, 10, 10)
+        assertTrue(Letto("ZZ999ZZ", false, zona).riletto(Dato.TARGA, "ZZ999ZZ\n").sicuro)
+        assertEquals(Letto("LR491DT", false, zona), Letto("LR491DT", true, zona).riletto(Dato.TARGA, "LR497DT"))
+        assertFalse(Letto("169A4000", true, zona).riletto(Dato.MOTORE, "").sicuro)
+        // La prima ha perso un carattere, la seconda no.
+        val telaio = Letto("ZFA3120000312345", false, zona).riletto(Dato.TELAIO, "ZFA31200003123456")
+        assertEquals(Letto("ZFA31200003123456", false, zona), telaio)
+    }
+}

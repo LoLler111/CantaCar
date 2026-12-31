@@ -7,6 +7,8 @@ composeBom = "2026.09.00"
 activityCompose = "1.13.0"
 coroutines = "1.11.0"
 profileinstaller = "1.4.1"
+camerax = "1.6.2"
+tesseract = "4.8.0"
 junit = "4.13.2"
 orgJson = "20260814"
 
@@ -15,6 +17,10 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "camerax" }
+tesseract = { module = "com.github.adaptech-cz.Tesseract4Android:tesseract4android", version.ref = "tesseract" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 junit = { module = "junit:junit", version.ref = "junit" }
 # Implementazione JVM di org.json per i test unitari (nell'APK si usa quella del framework).

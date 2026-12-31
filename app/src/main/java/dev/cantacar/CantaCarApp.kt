@@ -8,6 +8,7 @@ import dev.cantacar.data.GarageFile
 import dev.cantacar.data.GarageRepository
 import dev.cantacar.data.Sync
 import dev.cantacar.data.senzaCestinoScaduto
+import dev.cantacar.ocr.LettoreLibretto
 import dev.cantacar.update.AppUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -32,10 +33,12 @@ class CantaCarApp : Application() {
 
     val updater: AppUpdater by lazy { AppUpdater(appScope, cacheDir) }
 
+    val libretto: LettoreLibretto by lazy { LettoreLibretto(this, appScope) }
+
     /** La schermata è visibile: tornare sull'app conta come un nuovo avvio per l'invito alla copia. */
     var aperta = false
 
-    /** Aperto il selettore di file: tornare da lì non è un nuovo avvio. */
+    /** Aperto il selettore di file o la fotocamera: tornare da lì non è un nuovo avvio. */
     var scegliendoFile = false
 
     override fun onCreate() {

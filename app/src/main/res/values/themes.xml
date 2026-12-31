@@ -9,4 +9,9 @@
     <style name="Theme.CantaCar.Launch" parent="Theme.CantaCar">
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
+
+    <!-- Sfondo nero dietro l'anteprima della fotocamera. -->
+    <style name="Theme.CantaCar.Scatto" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
 </resources>

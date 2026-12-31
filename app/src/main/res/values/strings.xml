@@ -84,6 +84,33 @@
     <string name="modulo_codici">Se hai il libretto a portata di mano, le lettere tra parentesi dicono dove guardare. Questi dati si possono aggiungere anche dopo.</string>
     <string name="modulo_dal_libretto">Dal libretto, se vuoi</string>
 
+    <!-- Scansione del libretto -->
+    <string name="scansione_titolo">Hai il libretto?</string>
+    <string name="scansione_testo">Fotografalo, o scegli una foto che hai già: l\'app compila la scheda. La lettura avviene solo sul telefono, la foto non viene salvata e nome e indirizzo si ignorano.</string>
+    <string name="scansione_fotocamera">Fotocamera</string>
+    <string name="scansione_galleria">Galleria</string>
+    <string name="scansione_altra_foto">Altra foto</string>
+    <string name="scansione_leggo">Leggo il libretto…</string>
+    <string name="scansione_riprovo">Riprovo girando la foto…</string>
+    <string name="scansione_fatta">Libretto letto</string>
+    <string name="scansione_controlla">Confronta i dati con il libretto, soprattutto quelli con il bordo giallo.</string>
+    <string name="scansione_mancano">Non ho trovato: %s. Scrivili tu o prova con un\'altra foto.</string>
+    <string name="scansione_poco_leggibile">In questa foto non riesco a leggere i codici del libretto. Appoggialo in piano con buona luce e riempi lo schermo con la pagina.</string>
+    <string name="scansione_non_aperta">Non riesco ad aprire questa foto: provane un\'altra.</string>
+    <string name="scansione_nessuna_galleria">Non trovo un\'app per scegliere le foto</string>
+    <string name="scansione_dubbio">Letto con qualche dubbio: controllalo.</string>
+    <string name="scansione_diverso">Sul libretto leggo %s.</string>
+    <string name="scatto_aiuto">Libretto in piano, ben illuminato. Riempi lo schermo con la pagina dei codici (A), (B), (D.1).</string>
+    <string name="scatto_scatta">Scatta la foto</string>
+    <string name="scatto_errore">Fotocamera non disponibile: prova con una foto della galleria.</string>
+    <string name="scatto_non_riuscito">Foto non riuscita: riprova.</string>
+    <string name="scatto_torcia_accendi">Accendi la torcia</string>
+    <string name="scatto_torcia_spegni">Spegni la torcia</string>
+    <string name="scatto_permesso_titolo">Serve la fotocamera</string>
+    <string name="scatto_permesso_testo">CantaCar la usa solo per fotografare il libretto e leggerlo sul telefono. In alternativa scegli una foto dalla galleria o scrivi i dati a mano.</string>
+    <string name="scatto_permesso_consenti">Consenti</string>
+    <string name="scatto_permesso_impostazioni">Apri le impostazioni</string>
+
     <string name="campo_nome">Nome</string>
     <string name="campo_nome_aiuto">Come la chiami, per esempio Panda</string>
     <string name="campo_carburante">Carburante</string>

@@ -9,6 +9,15 @@
     <!-- Rimette in programma gli avvisi dopo un riavvio del telefono. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Solo per fotografare il libretto, chiesto al primo uso; l'app si installa anche senza fotocamera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
     <application
         android:name=".CantaCarApp"
         android:allowBackup="true"
@@ -29,6 +38,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ocr.ScattoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CantaCar.Scatto" />
 
         <receiver
             android:name=".avvisi.AvvisiReceiver"

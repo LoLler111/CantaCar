@@ -74,3 +74,16 @@
   tornare dal selettore di file contava come un nuovo avvio; un lavoro aggiunto non dava conferma; l'app si
   chiudeva scegliendo un file su un telefono con l'app «File» disattivata.
 - 9.500 tocchi casuali (`monkey`) senza altri crash. 182 test, APK release 1,4 MB. Mai provata su un telefono fisico.
+
+## Fase 7: OCR del libretto (31/12/2026, 0.1.0, mai pubblicata)
+
+- «Fotocamera» e «Galleria» in cima a «Nuova auto» e «Modifica i dati»: la scheda si compila, i dubbi hanno il
+  bordo giallo, i dati mancanti si elencano. Tesseract scelto dall'utente dopo il confronto con ML Kit.
+- Fotocamera con CameraX presa da CantaCard; galleria con il selettore di Android, senza permessi.
+- La foto si pulisce, si gira e si raddrizza prima della lettura. Senza togliere la grana, una foto buia
+  teneva occupato Tesseract 25 volte più di una buona.
+- Prove con libretti inventati: 21 foto leggibili (anche storte di 10 gradi, girate o larghe 1.300 punti), 184 campi giusti
+  su 189, nessun errore dato per sicuro. Le 6 foto buie e mosse non si leggono: l'app chiede di rifarle.
+- Provata sull'emulatore (Android 9 e 14): permesso negato e concesso, scatto, galleria, rotazione, annullamento.
+  Mai provata con un libretto vero né con una fotocamera vera.
+- Librerie nuove: CameraX e Tesseract4Android. Permesso nuovo: fotocamera. 211 test, APK release 9,2 MB (era 1,4).

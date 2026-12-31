@@ -17,6 +17,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Solo per Tesseract4Android, che è pubblicato lì: nessun'altra libreria può arrivare da JitPack.
+        maven("https://jitpack.io") {
+            content { includeModule("com.github.adaptech-cz.Tesseract4Android", "tesseract4android") }
+        }
     }
 }
 
