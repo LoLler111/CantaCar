@@ -168,7 +168,7 @@ fun ModuloScreen(
         val visibili = if (mostraErrori) errori else emptyMap()
         when (passo) {
             Passo.DATI -> {
-                item(key = "libretto") { RiquadroLibretto(lettura, dal, fonte, lettore::annulla) }
+                item(key = "libretto") { RiquadroLibretto(lettura, dal, modulo, fonte, lettore::annulla) }
                 dati(modulo, visibili, nuova, dal) { modulo = it }
             }
             Passo.USO -> uso(modulo, visibili, dal) { modulo = it }
@@ -385,6 +385,7 @@ private fun LazyListScope.uso(m: ModuloAuto, errori: Map<Campo, Errore>, dal: Da
             ),
             m.cambio,
             { cambia(m.copy(cambio = it)) },
+            avviso = avviso(dal, Dato.CAMBIO, m),
         )
     }
 }

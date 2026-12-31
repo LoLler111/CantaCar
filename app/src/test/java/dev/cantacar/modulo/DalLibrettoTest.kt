@@ -1,5 +1,6 @@
 package dev.cantacar.modulo
 
+import dev.cantacar.data.Cambio
 import dev.cantacar.data.Carburante
 import dev.cantacar.modulo.DalLibretto.Avviso
 import dev.cantacar.ocr.Dato
@@ -48,6 +49,25 @@ class DalLibrettoTest {
         val (m, dal) = ModuloAuto(gas = Gas.NO).compila(dati(Dato.GAS to "GPL"))
         assertEquals(Gas.NO, m.gas)
         assertEquals(Avviso.Diverso("GPL"), dal.avviso(Dato.GAS, m))
+    }
+
+    @Test
+    fun `il cambio letto e gia scelto ma da controllare, quello dell'utente resta`() {
+        val pagina3 = dati(Dato.CAMBIO to "manuale", dubbi = setOf(Dato.CAMBIO))
+        val (m, dal) = ModuloAuto().compila(pagina3)
+        assertEquals(Cambio.MANUALE, m.cambio)
+        assertEquals(Avviso.Dubbio, dal.avviso(Dato.CAMBIO, m))
+        assertNull(dal.avviso(Dato.CAMBIO, m.copy(cambio = Cambio.AUTOMATICO)))
+        val (m2, dal2) = ModuloAuto(cambio = Cambio.AUTOMATICO).compila(pagina3)
+        assertEquals(Cambio.AUTOMATICO, m2.cambio)
+        assertEquals(Avviso.Diverso("manuale"), dal2.avviso(Dato.CAMBIO, m2))
+    }
+
+    @Test
+    fun `manca solo cio che resta vuoto`() {
+        val (m, dal) = ModuloAuto(marca = "Fiat", cilindrata = "1242").compila(foto)
+        assertEquals(listOf(Dato.IMMATRICOLAZIONE, Dato.POTENZA, Dato.MOTORE), dal.mancanti(m))
+        assertEquals(listOf(Dato.IMMATRICOLAZIONE, Dato.MOTORE), dal.mancanti(m.copy(potenzaKw = "51")))
     }
 
     @Test

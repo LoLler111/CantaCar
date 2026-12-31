@@ -95,3 +95,4 @@
 - Primo libretto vero (Audi A1, modello MC 820 F), provato nell'app sull'emulatore e, con Tesseract sul PC, in sei versioni: pagina intera, metà, pagina 2 da
   sola, girata, storta e ritagliata male. Corretti la targa stampata più in alto del suo codice, a filo del
   riquadro, e il verso sbagliato quando il ritaglio prende un pezzo della pagina accanto.
+- Cambio letto da «TIPO CAMBIO = MEC» a pagina 3, già scelto nel modulo ma sempre da controllare.

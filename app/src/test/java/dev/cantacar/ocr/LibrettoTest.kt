@@ -206,6 +206,27 @@ class LibrettoTest {
     }
 
     @Test
+    fun `il cambio si legge dalla pagina 3 e si fa sempre controllare`() {
+        fun cambio(t: String) = uno(t, Dato.CAMBIO)?.valore
+        assertEquals(Letto("manuale", false), uno("TIPO CAMBIO = MEC", Dato.CAMBIO)?.copy(zona = null))
+        for (t in listOf("TIPO CAMBIO MECCANICO", "TIPO CAMBIO= MEC", "TIPO CAMBIO =MEC", "TIPOCAMBIO: MANUALE")) assertEquals(t, "manuale", cambio(t))
+        for (t in listOf("TIPO CAMBIO = AUT", "TIPO CAMBIO AUTOMATICO", "TIPO CAMBIO = MECCANICO AUTOMATIZZATO", "TIPO CAMBIO = CVT")) {
+            assertEquals(t, "automatico", cambio(t))
+        }
+        // Altre cose che cambiano, sigle sconosciute, e niente dopo.
+        for (t in listOf("CAMBIO DI RESIDENZA", "CAMBIO MANSIONE", "TIPO CAMBIO = X", "TIPO CAMBIO =", "TIPO MEC")) assertNull(t, cambio(t))
+        // Il nome di chi possiede l'auto non c'entra.
+        assertNull(leggi("(C.2.1) TIPO CAMBIO MEC").campi[Dato.CAMBIO])
+    }
+
+    @Test
+    fun `la pagina 3 da sola basta, se c'e il cambio`() {
+        val pagina3 = arrayOf("(A) ZZ999ZZ", "LUNGHEZZA 4,029 M", "185/65 R15 92V      (A1)", "MASSA A VUOTO = KG 1090")
+        assertFalse(leggi(*pagina3).leggibile)
+        assertTrue(leggi(*pagina3, "TIPO CAMBIO = MEC").leggibile)
+    }
+
+    @Test
     fun `parole incerte danno un valore da controllare`() {
         assertFalse(leggi(*panda, fiducia = 40).campi.values.any { it.sicuro })
     }

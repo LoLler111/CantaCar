@@ -42,6 +42,7 @@ Confermato il 30/12/2026:
 - **Backup consigliato a ogni avvio** con una riga (mai una finestra) se ci sono modifiche non salvate;
   non compare con la sincronizzazione attiva.
 - **OCR con Tesseract** (31/12/2026). La foto del libretto si scatta o **si sceglie dalla galleria**.
+- **Il cambio si legge dal libretto** (pagina 3) e si propone già scelto, sempre da controllare.
 
 ## Aperto
 
@@ -190,7 +191,7 @@ Casi di test minimi:
 
 1. Scansiona il libretto, oppure inserisci a mano.
 2. Scheda già compilata: campi letti pronti, dubbi evidenziati, mancanti vuoti. Si conferma sempre.
-3. Domande su ciò che il libretto non dice: km attuali, km all'anno, cambio e, **sempre, anche se
+3. Domande su ciò che il libretto non dice: km attuali, km all'anno, cambio (se non letto) e, **sempre, anche se
    l'OCR legge "benzina"**, "Hai un impianto GPL o metano montato dopo?" con data del collaudo e km.
 4. Cambio gomme stagionale: sì o no.
 5. Ultimi lavori fatti, ognuno con "Non lo so" e "Mai fatto".
@@ -217,6 +218,8 @@ bloccano. Il modulo sopravvive alla chiusura dell'app da parte di Android.
   completa la prima.
 - Il modello si corregge con la marca (`AL` di un'Audi è `A1`) solo dove dopo la lettera ci va una cifra.
 - La targa può essere stampata più in alto di `(A)`: si cerca anche lì intorno, solo nel formato italiano.
+- Il cambio non ha un codice: `TIPO CAMBIO = MEC` a pagina 3, che basta anche da sola. Sigle non documentate (vista solo
+  `MEC`): mai dato per sicuro.
 - Il telaio ha 17 caratteri, non usa I, O, Q e finisce con 4 cifre. Targhe vecchie o straniere valgono dopo conferma.
 - Il GPL aggiunto dopo può comparire solo su un'etichetta: P.3 può restare "benzina".
 - Foto di libretti veri solo in `privato/` (ignorata da git). Mai nel repo, nei test o nelle issue.

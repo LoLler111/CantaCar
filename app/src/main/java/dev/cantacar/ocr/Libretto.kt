@@ -1,5 +1,6 @@
 package dev.cantacar.ocr
 
+import dev.cantacar.data.Cambio
 import dev.cantacar.data.Carburante
 import dev.cantacar.modulo.Gas
 import dev.cantacar.modulo.ModuloAuto
@@ -14,7 +15,7 @@ data class Parola(val testo: String, val zona: Zona, val fiducia: Int = 100) {
 }
 
 /** I dati del libretto che l'app sa leggere. Nomi e indirizzi (campi C) non ci sono e non vanno aggiunti. */
-enum class Dato { TARGA, IMMATRICOLAZIONE, MARCA, MODELLO, TELAIO, CILINDRATA, POTENZA, CARBURANTE, GAS, MOTORE }
+enum class Dato { TARGA, IMMATRICOLAZIONE, MARCA, MODELLO, TELAIO, CILINDRATA, POTENZA, CARBURANTE, GAS, MOTORE, CAMBIO }
 
 /**
  * Un valore già nel formato di [ModuloAuto]. Se non è [sicuro] va fatto controllare.
@@ -25,8 +26,11 @@ data class Letto(val valore: String, val sicuro: Boolean, val zona: Zona? = null
 
 /** Quello che resta di un libretto: solo i campi richiesti, mai il testo intero. */
 data class DatiLibretto(val campi: Map<Dato, Letto> = emptyMap(), val codici: Int = 0) {
-    /** Con meno di così la foto non è un libretto, oppure è venuta male: meglio rifarla. */
-    val leggibile: Boolean get() = codici >= 4 && campi.size >= 3
+    /**
+     * Con meno di così la foto non è un libretto, oppure è venuta male: meglio rifarla. La pagina 3 da sola
+     * ha pochi codici, ma «TIPO CAMBIO» c'è solo lì.
+     */
+    val leggibile: Boolean get() = codici >= 4 && campi.size >= 3 || Dato.CAMBIO in campi
 }
 
 /**
@@ -61,6 +65,7 @@ fun leggiLibretto(parole: List<Parola>, oggi: LocalDate): DatiLibretto {
         metti(Dato.CARBURANTE, cerca("P3", ::carburante))
         metti(Dato.GAS, cerca("P3", ::gas))
         metti(Dato.MOTORE, cerca("P5", ::motore))
+        metti(Dato.CAMBIO, cambio(sciolte))
     }
     return DatiLibretto(campi, righe.count { it.esatto })
 }
@@ -269,6 +274,25 @@ private fun carburante(r: Riga): Letto? {
 private fun motore(r: Riga): Letto? = r.sigla.takeIf { it.length in 3..20 }
     // Quasi tutti i codici hanno una lettera: senza, può essere una J letta 3.
     ?.let { r.letto(it, it.any(Char::isLetter), 80) }
+
+private val tipoCambio = Regex("""^TIPO CAMBIO (.+)$""")
+
+/**
+ * Il cambio non ha un codice: a pagina 3 c'è scritto `TIPO CAMBIO = MEC`. Serve anche «TIPO», perché sulle
+ * etichette c'è pure «cambio di residenza». Le sigle non sono documentate: si fa sempre controllare.
+ */
+private fun cambio(pezzi: List<Pezzo>): Letto? = pezzi.filter { it.testo.uppercase().startsWith("TIPO") }.firstNotNullOfOrNull { tipo ->
+    val riga = Riga("", false, listOf(tipo) + valore(pezzi, pezzi.indexOf(tipo)).filter { it !== tipo })
+    val testo = parole(riga.testo).joinToString(" ").replace("TIPOCAMBIO", "TIPO CAMBIO")
+    val sigle = tipoCambio.find(testo)?.groupValues?.get(1)?.split(' ') ?: return@firstNotNullOfOrNull null
+    val cambio = when {
+        // Prima gli automatici: «meccanico automatizzato» si guida senza frizione.
+        sigle.any { it.startsWith("AUT") || it.startsWith("ROBOT") || it == "CVT" } -> Cambio.AUTOMATICO
+        sigle[0].startsWith("MEC") || sigle[0].startsWith("MAN") -> Cambio.MANUALE
+        else -> return@firstNotNullOfOrNull null
+    }
+    riga.letto(cambio.codice, false)
+}
 
 private val marche: List<Pair<String, List<String>>> = listOf(
     "Abarth", "Alfa Romeo", "Aston Martin", "Audi", "Bentley", "BMW", "BYD", "Cadillac", "Chevrolet", "Chrysler", "Citroen", "Cupra",

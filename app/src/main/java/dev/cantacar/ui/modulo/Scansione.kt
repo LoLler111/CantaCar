@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.cantacar.R
 import dev.cantacar.app
+import dev.cantacar.data.Cambio
 import dev.cantacar.data.Carburante
 import dev.cantacar.modulo.DalLibretto
 import dev.cantacar.modulo.Gas
@@ -78,7 +79,7 @@ internal fun rememberFonteFoto(): FonteFoto {
 
 /** In cima al modulo: scansiona, a che punto è la lettura, cosa ha trovato. */
 @Composable
-internal fun RiquadroLibretto(stato: Stato, dal: DalLibretto, fonte: FonteFoto, onAnnulla: () -> Unit) {
+internal fun RiquadroLibretto(stato: Stato, dal: DalLibretto, modulo: ModuloAuto, fonte: FonteFoto, onAnnulla: () -> Unit) {
     val fatto = dal.letti.isNotEmpty()
     Riquadro {
         Text(
@@ -97,7 +98,7 @@ internal fun RiquadroLibretto(stato: Stato, dal: DalLibretto, fonte: FonteFoto, 
             return@Riquadro
         }
         Text(
-            if (fatto) riassunto(dal) else stringResource(R.string.scansione_testo),
+            if (fatto) riassunto(dal, modulo) else stringResource(R.string.scansione_testo),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -150,9 +151,8 @@ private fun Pulsanti(fonte: FonteFoto, fatto: Boolean) {
 }
 
 @Composable
-private fun riassunto(dal: DalLibretto): String {
-    // Il gas non si conta: di solito sul libretto non c'è, e la domanda si fa comunque.
-    val mancanti = (Dato.entries - Dato.GAS - dal.letti.keys).map { stringResource(it.nome) }
+private fun riassunto(dal: DalLibretto, modulo: ModuloAuto): String {
+    val mancanti = dal.mancanti(modulo).map { stringResource(it.nome) }
     val controlla = stringResource(R.string.scansione_controlla)
     return if (mancanti.isEmpty()) controlla else controlla + " " + stringResource(R.string.scansione_mancano, mancanti.joinToString(", "))
 }
@@ -170,6 +170,7 @@ private fun aVideo(dato: Dato, valore: String): String = when (dato) {
     Dato.IMMATRICOLAZIONE -> valore.replace(Regex("(..)(..)(....)"), "$1/$2/$3")
     Dato.CARBURANTE -> Carburante.entries.firstOrNull { it.codice == valore }?.let { stringResource(it.nome) } ?: valore
     Dato.GAS -> stringResource(if (valore == Gas.GPL.name) R.string.gas_gpl else R.string.gas_metano)
+    Dato.CAMBIO -> stringResource(if (valore == Cambio.MANUALE.codice) R.string.cambio_manuale else R.string.cambio_automatico)
     else -> valore
 }
 
@@ -185,4 +186,5 @@ private val Dato.nome: Int
         Dato.CARBURANTE -> R.string.campo_carburante
         Dato.GAS -> R.string.gas_gpl
         Dato.MOTORE -> R.string.campo_motore
+        Dato.CAMBIO -> R.string.campo_cambio
     }

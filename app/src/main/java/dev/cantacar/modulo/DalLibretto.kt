@@ -1,5 +1,6 @@
 package dev.cantacar.modulo
 
+import dev.cantacar.data.Cambio
 import dev.cantacar.data.Carburante
 import dev.cantacar.ocr.Dato
 import dev.cantacar.ocr.DatiLibretto
@@ -26,6 +27,13 @@ data class DalLibretto(val letti: Map<Dato, Letto> = emptyMap(), val tenuti: Set
             else -> null
         }
     }
+
+    /**
+     * I campi che restano da scrivere. Gas e cambio non si contano: spesso sul libretto non ci sono, e la
+     * domanda si fa comunque.
+     */
+    fun mancanti(modulo: ModuloAuto): List<Dato> =
+        (Dato.entries - Dato.GAS - Dato.CAMBIO - letti.keys).filter { modulo.valore(it).isEmpty() }
 
     fun salva(): List<String> = letti.flatMap { (dato, letto) ->
         listOf(dato.name, letto.valore, letto.sicuro.toString(), (dato in tenuti).toString())
@@ -80,6 +88,7 @@ internal fun ModuloAuto.valore(dato: Dato): String = when (dato) {
     Dato.CARBURANTE -> carburante?.codice.orEmpty()
     Dato.GAS -> gas?.name.orEmpty()
     Dato.MOTORE -> codiceMotore
+    Dato.CAMBIO -> cambio?.codice.orEmpty()
 }
 
 private fun ModuloAuto.con(dato: Dato, valore: String): ModuloAuto = when (dato) {
@@ -93,4 +102,5 @@ private fun ModuloAuto.con(dato: Dato, valore: String): ModuloAuto = when (dato)
     Dato.CARBURANTE -> copy(carburante = Carburante.entries.firstOrNull { it.codice == valore } ?: carburante)
     Dato.GAS -> copy(gas = Gas.entries.firstOrNull { it.name == valore } ?: gas)
     Dato.MOTORE -> copy(codiceMotore = valore)
+    Dato.CAMBIO -> copy(cambio = Cambio.entries.firstOrNull { it.codice == valore } ?: cambio)
 }
