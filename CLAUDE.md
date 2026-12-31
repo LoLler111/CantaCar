@@ -45,7 +45,7 @@ Confermato il 30/12/2026:
 
 ## Aperto
 
-- Lettura provata dall'utente solo su un'Audi A1 (l'1 letto come L, corretto): servono altri libretti veri.
+- Lettura provata su un solo libretto vero (Audi A1 del 2020): ne servono altri, di altre marche e anni.
 - Decorrenza dei 10 anni del serbatoio GPL: da confermare con un installatore prima di pubblicare.
 
 ## Modello dati
@@ -216,6 +216,7 @@ bloccano. Il modulo sopravvive alla chiusura dell'app da parte di Android.
 - Ciò che ha scritto l'utente non si sostituisce: resta e si mostra «Sul libretto leggo…». Una seconda foto
   completa la prima.
 - Il modello si corregge con la marca (`AL` di un'Audi è `A1`) solo dove dopo la lettera ci va una cifra.
+- La targa può essere stampata più in alto di `(A)`: si cerca anche lì intorno, solo nel formato italiano.
 - Il telaio ha 17 caratteri, non usa I, O, Q e finisce con 4 cifre. Targhe vecchie o straniere valgono dopo conferma.
 - Il GPL aggiunto dopo può comparire solo su un'etichetta: P.3 può restare "benzina".
 - Foto di libretti veri solo in `privato/` (ignorata da git). Mai nel repo, nei test o nelle issue.

@@ -170,6 +170,24 @@ class LibrettoTest {
     }
 
     @Test
+    fun `la targa stampata piu in alto del suo codice si trova lo stesso`() {
+        fun parola(t: String, x: Int, y: Int, alta: Int = 44, fiducia: Int = 95) = Parola(t, Zona(x, y, x + 60, y + alta), fiducia)
+        fun targa(vararg p: Parola) = leggiLibretto(p.toList(), oggi).campi[Dato.TARGA]?.copy(zona = null)
+        // A filo del bordo, una riga sopra, con accanto il numero della pagina.
+        assertEquals(Letto("ZZ999ZZ", true), targa(parola("(A)", 700, 700), parola("ZZ999ZZ", 950, 645), parola("2", 1150, 700)))
+        // Letta più alta del vero perché tocca il bordo.
+        assertEquals("ZZ999ZZ", targa(parola("(A)", 700, 154), parola("ZZ999ZZ", 950, 101, alta = 97))?.valore)
+        // Vince su un pezzo di bordo letto a caso accanto a un'altra (A), che da solo non è una targa.
+        val bordo = arrayOf(parola("(A)", 700, 2000), parola("TEX55550", 800, 2000, fiducia = 0))
+        assertEquals(Letto("ZZ999ZZ", true), targa(*bordo, parola("(A)", 700, 700), parola("ZZ999ZZ", 950, 645)))
+        assertNull(targa(*bordo))
+        // Letta con poca certezza resta, da controllare: la seconda lettura può confermarla.
+        assertEquals(Letto("LRA91DT", false), targa(parola("(A)", 700, 700), parola("LRA91DT", 780, 700, fiducia = 16)))
+        // Una sigla dal formato qualunque, più in alto, non è la targa.
+        assertNull(targa(parola("(A)", 700, 700), parola("AB12345", 950, 645)))
+    }
+
+    @Test
     fun `una cifra del modello letta come lettera si corregge con la marca`() {
         fun modello(marca: String, t: String) = leggi("(D.1) $marca", "(D.3) $t").campi[Dato.MODELLO]?.copy(zona = null)
         assertEquals(Letto("A1", false), modello("AUDI", "AL"))

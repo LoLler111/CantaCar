@@ -92,3 +92,6 @@
 
 - Audi A1 letta «AL»: per Audi, BMW e Citroën la cifra del modello scambiata per una lettera si corregge e si fa
   controllare.
+- Primo libretto vero (Audi A1, modello MC 820 F), provato nell'app sull'emulatore e, con Tesseract sul PC, in sei versioni: pagina intera, metà, pagina 2 da
+  sola, girata, storta e ritagliata male. Corretti la targa stampata più in alto del suo codice, a filo del
+  riquadro, e il verso sbagliato quando il ritaglio prende un pezzo della pagina accanto.

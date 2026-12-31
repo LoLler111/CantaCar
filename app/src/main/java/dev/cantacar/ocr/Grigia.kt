@@ -54,7 +54,7 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
         val p = piccola()
         val girata = p.ruotata(90)
         val angoli = -MASSIMA..MASSIMA step 2
-        return angoli.maxOf { p.voto(it.toFloat()) } >= angoli.maxOf { girata.voto(it.toFloat()) }
+        return angoli.maxOf { p.voto(it.toFloat(), STRETTE) } >= angoli.maxOf { girata.voto(it.toFloat(), STRETTE) }
     }
 
     /**
@@ -64,7 +64,7 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
     fun pendenza(): Float {
         val p = piccola()
         val circa = (-MASSIMA..MASSIMA).maxBy { p.voto(it.toFloat()) }
-        return (-3..3).map { circa + it / 4f }.maxBy(p::voto)
+        return (-3..3).map { circa + it / 4f }.maxBy { p.voto(it) }
     }
 
     /** Ruota di pochi gradi per rimettere le righe in piano, con la [pendenza] misurata. */
@@ -141,14 +141,14 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
 
     private fun piccola() = ridotta(maxOf(1, maxOf(larghezza, altezza) / 1000))
 
-    /** Quanto si staccano le righe se la foto pende di [gradi]. Quattro strisce: la pagina può essere un po' curva. */
-    private fun voto(gradi: Float): Double {
+    /** Quanto si staccano le righe se la foto pende di [gradi]. A strisce: la pagina può essere un po' curva. */
+    private fun voto(gradi: Float, strisce: Int = STRISCE): Double {
         val t = tan(Math.toRadians(gradi.toDouble())).toFloat()
         val giu = IntArray(larghezza) { ((it - larghezza / 2) * t).roundToInt() }
         var somma = 0.0
-        for (s in 0 until STRISCE) {
-            val da = larghezza * s / STRISCE
-            val a = larghezza * (s + 1) / STRISCE
+        for (s in 0 until strisce) {
+            val da = larghezza * s / strisce
+            val a = larghezza * (s + 1) / strisce
             if (a == da) continue
             var prima = -1.0
             for (y in 0 until altezza) {
@@ -227,6 +227,9 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
     private companion object {
         const val MASSIMA = 12
         const val STRISCE = 4
+
+        /** Per il verso: più sono strette, meno contano i bordi lunghi dei riquadri. */
+        const val STRETTE = 8
         const val GRANA = 0.0028f
         const val PASSO = 8
         const val RAGGIO = 10

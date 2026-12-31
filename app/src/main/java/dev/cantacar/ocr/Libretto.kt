@@ -51,7 +51,7 @@ fun leggiLibretto(parole: List<Parola>, oggi: LocalDate): DatiLibretto {
 
     val campi = buildMap {
         fun metti(dato: Dato, letto: Letto?) { if (letto != null) put(dato, letto) }
-        metti(Dato.TARGA, cerca("A", ::targa) ?: sciolte.firstNotNullOfOrNull { targaSciolta(it) })
+        metti(Dato.TARGA, targaVicina(pezzi) ?: cerca("A", ::targa) ?: sciolte.firstNotNullOfOrNull { targaSciolta(it) })
         metti(Dato.IMMATRICOLAZIONE, cerca("B") { data(it, oggi) } ?: cercaOvunque(immatricolazioneAttuale) { data(it, oggi) })
         metti(Dato.MARCA, cerca("D1", ::marca) ?: cercaOvunque(emptySet()) { r -> marca(r)?.takeIf { marcaNota(r) != null } })
         metti(Dato.MODELLO, cerca("D3") { modello(it, get(Dato.MARCA)?.valore) })
@@ -182,9 +182,20 @@ private fun targa(r: Riga): Letto? {
         val doppio = (2..4).firstOrNull { s[it].comeCifra() == s[it + 1].comeCifra() }
         doppio?.let { targaItaliana(s.removeRange(it, it + 1)) }?.let { return r.letto(it, false) }
     }
-    // Vecchia o straniera: va bene, ma si conferma.
-    return if (s.length in 5..9 && s.any { it.isDigit() }) r.letto(s, false) else null
+    // Vecchia o straniera: va bene, ma si conferma. Letta a caso da un bordo o da una piega, no.
+    return if (r.fiducia >= 10 && s.length in 5..9 && s.any { it.isDigit() }) r.letto(s, false) else null
 }
+
+/**
+ * Il riquadro della targa è già stampato sul modulo e il valore si aggiunge dopo: spesso finisce più in alto
+ * di `(A)`, a filo del bordo. Si cerca lì intorno, ma solo una targa nel formato giusto.
+ */
+private fun targaVicina(pezzi: List<Pezzo>): Letto? = pezzi.filter { it.codice == "A" && it.esatto }.flatMap { a ->
+    val h = a.altezza
+    pezzi.filter {
+        it.codice == null && it.zona.sinistra >= a.zona.destra && it.zona.sinistra <= a.zona.destra + h * 8 && it.centro - a.centro in -h * 2..h
+    }
+}.mapNotNull { p -> targaSciolta(p)?.copy(sicuro = p.fiducia >= 70)?.let { it to p.fiducia } }.maxByOrNull { it.second }?.first
 
 private fun targaSciolta(p: Pezzo): Letto? =
     p.testo.uppercase().takeIf { it.length == 7 && !ModuloAuto.targaInsolita(it) }?.let { Letto(it, false, p.zona) }
