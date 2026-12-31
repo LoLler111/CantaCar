@@ -87,7 +87,8 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
 - La stessa auto aggiunta a mano su due telefoni resta doppia: non si uniscono due storici da soli.
 - Un file che non è di CantaCar, o scritto da un'app più recente, non si riscrive mai.
 - Ripristino: «Aggiungi» riporta le auto mancanti e completa le altre; «Sostituisci tutto» lascia solo la copia.
-- L'invito guarda le modifiche che c'erano all'avvio e si può chiudere fino all'avvio dopo. Con la
+- L'invito guarda le modifiche che c'erano all'avvio e si può chiudere fino all'avvio dopo. Tornare dal
+  selettore di file non è un avvio; se i dati sono uguali alla copia ripristinata non c'è niente da salvare. Con la
   sincronizzazione attiva compare solo «Sincronizzazione ferma», se non riesce da 3 giorni o il file non va bene.
 - La copia automatica di Android esclude `sync.xml`: il permesso sul file non passa a un altro telefono.
 
@@ -250,4 +251,8 @@ Auto di prova principale: benzina con GPL montato dopo l'immatricolazione.
 - Testi dell'interfaccia in italiano, sempre in `res/values/strings.xml`.
 - Ogni regola di calcolo nuova ha un test. Dopo ogni fase: test, build release, dimensione dell'APK.
 - Quando l'utente conferma una proposta, spostarla in "Deciso dall'utente".
+- Finestre e fogli con un campo di testo: il cursore si chiede solo quando la finestra è attiva, altrimenti la
+  tastiera non si apre (vedi `FoglioKm`).
+- Robolectric non vede tastiera, selettore di file e sveglie: prima di chiudere una fase provarle su un
+  emulatore (senza KVM va con `-accel off`, lento).
 - Mai leggere o scrivere nel repo chiavi di firma e password.

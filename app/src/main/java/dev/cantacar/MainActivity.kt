@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
         app.sync.allApertura()
         // Android la toglie se si forza l'arresto dell'app: riaprirla la rimette.
         app.avvisi.programma()
+        app.scegliendoFile = false
         if (!app.aperta) {
             app.aperta = true
             app.appScope.launch { app.copie.nuovoAvvio() }
@@ -77,8 +78,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Ruotare lo schermo non è un nuovo avvio.
-        if (!isChangingConfigurations) app.aperta = false
+        // Ruotare lo schermo o scegliere un file non è un nuovo avvio.
+        if (!isChangingConfigurations && !app.scegliendoFile) app.aperta = false
     }
 
     /** Scarica e installa il browser, con le conferme di Android: l'app non installa niente. */

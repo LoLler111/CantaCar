@@ -35,6 +35,9 @@ class CantaCarApp : Application() {
     /** La schermata è visibile: tornare sull'app conta come un nuovo avvio per l'invito alla copia. */
     var aperta = false
 
+    /** Aperto il selettore di file: tornare da lì non è un nuovo avvio. */
+    var scegliendoFile = false
+
     override fun onCreate() {
         super.onCreate()
         // Avvia subito la lettura in background, così i dati sono pronti al primo frame utile.

@@ -286,7 +286,9 @@ fun App(
             )
             p.tipo == Tipo.VOCE && (voce != null || p.arg.isEmpty()) -> {
                 val id = voce?.id ?: rememberSaveable { Garage.nuovoId() }
-                VoceScreen(auto, voce, salvataggio, { m -> esegui(dopo = ::indietro) { m.applica(it, auto.id, id, adesso()) } }, ::indietro)
+                // La scheda torna dov'era: senza conferma un lavoro nuovo può restare fuori vista.
+                val messaggio = if (voce == null) res.getString(R.string.voce_aggiunta) else null
+                VoceScreen(auto, voce, salvataggio, { m -> esegui(messaggio, { it.senzaVoce(id, adesso()) }, ::indietro) { m.applica(it, auto.id, id, adesso()) } }, ::indietro)
             }
             p.tipo == Tipo.LAVORO && voce != null -> LavoroScreen(
                 garage, auto, voce, oggi, ::indietro,

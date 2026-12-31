@@ -1,7 +1,9 @@
 package dev.cantacar.ui
 
+import android.content.ActivityNotFoundException
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,11 +101,21 @@ fun rememberAzioniDati(): AzioniDati {
     }
     val crea = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP), attiva)
     val usa = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), attiva)
+    fun <T> ActivityResultLauncher<T>.apri(input: T) {
+        app.scegliendoFile = true
+        try {
+            launch(input)
+        } catch (_: ActivityNotFoundException) {
+            // Raro: l'app «File» del telefono è disattivata.
+            app.scegliendoFile = false
+            Toast.makeText(app, R.string.copia_nessun_selettore, Toast.LENGTH_LONG).show()
+        }
+    }
     return AzioniDati(
-        salva = { salva.launch(app.getString(R.string.copia_nome_file, LocalDate.now().toString())) },
-        ripristina = { ripristina.launch(APRIBILI) },
-        creaFileSync = { crea.launch(app.getString(R.string.sync_nome_file)) },
-        usaFileSync = { usa.launch(APRIBILI) },
+        salva = { salva.apri(app.getString(R.string.copia_nome_file, LocalDate.now().toString())) },
+        ripristina = { ripristina.apri(APRIBILI) },
+        creaFileSync = { crea.apri(app.getString(R.string.sync_nome_file)) },
+        usaFileSync = { usa.apri(APRIBILI) },
     )
 }
 

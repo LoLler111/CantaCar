@@ -112,6 +112,13 @@ fun Garage.conCopia(copia: Garage, modo: Ripristino, adesso: Long): Garage {
 /** Ciò che finisce in una copia: tutto tranne le auto nel cestino. */
 fun Garage.senzaCestino(): Garage = solo(auto.filter { it.eliminataIl == null }.mapTo(HashSet()) { it.id })
 
+/** Vero se una copia fatta ora avrebbe lo stesso contenuto di [copia]: conta cosa c'è, non quando è cambiato. */
+fun Garage.giaIn(copia: Garage): Boolean = contenuto() == copia.contenuto()
+
+private fun Garage.contenuto() = senzaCestino().modificato(0).let {
+    listOf(it.auto.toSet(), it.letture.toSet(), it.componenti.toSet(), it.voci.toSet(), it.interventi.toSet())
+}
+
 private fun Garage.solo(id: Set<String>) = copy(
     auto = auto.filter { it.id in id },
     letture = letture.filter { it.autoId in id },

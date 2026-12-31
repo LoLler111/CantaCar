@@ -114,13 +114,17 @@ private fun RigaAuto(auto: Auto, km: Int?, scadenze: List<Scadenza>, oggi: Local
             }
             if (urgenti > 0) {
                 RigaScadenza(scadenze.first(), oggi)
-                if (urgenti > 1) Nota(pluralStringResource(R.plurals.garage_altri, urgenti - 1, urgenti - 1))
+                if (urgenti > 1) TestoMuto(pluralStringResource(R.plurals.garage_altri, urgenti - 1, urgenti - 1))
             } else {
-                Nota(res.prossimo(scadenze.firstOrNull { it.stato == Stato.IN_ORDINE }, oggi))
+                TestoMuto(res.prossimo(scadenze.firstOrNull { it.stato == Stato.IN_ORDINE }, oggi))
             }
         }
     }
 }
+
+/** Come [Nota], ma allineato al nome dell'auto. */
+@Composable
+private fun TestoMuto(testo: String) = Text(testo, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 private fun Resources.prossimo(s: Scadenza?, oggi: LocalDate): String {
     if (s == null) return getString(R.string.garage_da_verificare)

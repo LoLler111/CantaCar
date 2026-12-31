@@ -65,3 +65,12 @@
 - Permessi nuovi: notifiche (chiesto solo accendendo gli avvisi) e avvio del telefono. Nessuna libreria in più.
 - Provata con Robolectric: sveglia, avvisi, tocco, blocco di Android, lavoro segnato sull'altro telefono.
 - 181 test, 9 regole degli avvisi rotte apposta e tutte scoperte. APK release 1,4 MB.
+
+## Prove su un telefono virtuale (31/12/2026, 0.1.0, mai pubblicata)
+
+- Prima volta con Android vero (9 e 14, emulatore): APK release, tastiera, selettore di file, sveglie, riavvio.
+- Corretti: la testata usciva dallo schermo con la tastiera aperta (mancava `adjustResize`); il foglio dei km
+  si apriva senza tastiera; dopo aver ripristinato una copia l'app invitava subito a salvarne un'altra;
+  tornare dal selettore di file contava come un nuovo avvio; un lavoro aggiunto non dava conferma; l'app si
+  chiudeva scegliendo un file su un telefono con l'app «File» disattivata.
+- 9.500 tocchi casuali (`monkey`) senza altri crash. 182 test, APK release 1,4 MB. Mai provata su un telefono fisico.

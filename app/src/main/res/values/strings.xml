@@ -249,6 +249,7 @@
 
     <!-- Intervallo e lavori personali -->
     <string name="voce_nuova">Nuovo lavoro</string>
+    <string name="voce_aggiunta">Lavoro aggiunto</string>
     <string name="voce_cosa">Cosa vuoi ricordare?</string>
     <string name="voce_assicurazione">Assicurazione</string>
     <string name="voce_bollo">Bollo</string>
@@ -317,6 +318,7 @@
     </plurals>
     <string name="copia_nome_file" translatable="false">CantaCar-%s.zip</string>
     <string name="copia_salvata">Copia salvata</string>
+    <string name="copia_nessun_selettore">Non trovo l\'app per scegliere i file: controlla che «File» sia attiva</string>
     <string name="copia_non_salvata">Copia non riuscita. Prova a salvarla in un\'altra posizione.</string>
     <string name="copia_ripristina">Ripristina una copia</string>
     <string name="copia_ripristina_sotto">Da un file .zip di CantaCar</string>

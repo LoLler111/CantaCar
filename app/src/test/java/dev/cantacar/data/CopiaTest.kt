@@ -3,6 +3,7 @@ package dev.cantacar.data
 import dev.cantacar.modulo.Gas
 import dev.cantacar.modulo.ModuloAuto
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -128,6 +129,19 @@ class CopiaTest {
             assertEquals(senza.voci.size, g.voci.size)
             assertEquals(0, Copia.leggi(Copia.scrivi(g, 1L))!!.perdite)
         }
+    }
+
+    @Test
+    fun dopoIlRipristinoSiSaSeETuttoNellaCopia() {
+        val copia = auto("a").con(lavoro("i1", 200))
+        val letta = Copia.leggi(Copia.scrivi(copia, 1L))!!.garage
+        // Auto finita nel cestino e rimessa dalla copia: niente da salvare.
+        val rimessa = copia.cestina("a", 300).conCopia(letta, Ripristino.AGGIUNGI, 400)
+        assertTrue(rimessa.giaIn(letta))
+        assertTrue(auto("b").conCopia(letta, Ripristino.SOSTITUISCI, 400).giaIn(letta))
+        // Con qualcosa in più sul telefono la copia non basta.
+        assertFalse(copia.con(lavoro("i2", 300)).conCopia(letta, Ripristino.AGGIUNGI, 400).giaIn(letta))
+        assertFalse(auto("b").conCopia(letta, Ripristino.AGGIUNGI, 400).giaIn(letta))
     }
 
     // --- Modifiche non salvate ---

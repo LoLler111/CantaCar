@@ -74,8 +74,7 @@ class Copie(private val context: Context, private val repository: GarageReposito
             prima = it
             it.conCopia(copia.garage, modo, System.currentTimeMillis())
         }
-        // I dati sono solo quelli della copia: è già tutto salvato.
-        if (modo == Ripristino.SOSTITUISCI || prima.auto.isEmpty()) segnaSalvato(dopo)
+        if (dopo.giaIn(copia.garage)) segnaSalvato(dopo)
         return dopo != prima
     }
 

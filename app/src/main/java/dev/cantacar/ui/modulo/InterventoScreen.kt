@@ -27,11 +27,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -65,6 +68,7 @@ import dev.cantacar.ui.TestoErrore
 import dev.cantacar.ui.TitoloSezione
 import dev.cantacar.ui.minuscolo
 import dev.cantacar.ui.nome
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -303,8 +307,15 @@ fun FoglioKm(
     val avvisa = contrasto != null && segnalato == testo
     val ultima = garage.ultimaLettura(auto.id)
     val fuoco = remember { FocusRequester() }
-    LaunchedEffect(Unit) { fuoco.requestFocus() }
     ModalBottomSheet(onDismissRequest = onChiudi, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        // Prima che la finestra del foglio sia attiva Android ignora la richiesta e la tastiera non si apre.
+        val finestra = LocalWindowInfo.current
+        val tastiera = LocalSoftwareKeyboardController.current
+        LaunchedEffect(finestra) {
+            snapshotFlow { finestra.isWindowFocused }.first { it }
+            fuoco.requestFocus()
+            tastiera?.show()
+        }
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
