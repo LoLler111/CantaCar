@@ -87,3 +87,8 @@
 - Provata sull'emulatore (Android 9 e 14): permesso negato e concesso, scatto, galleria, rotazione, annullamento.
   Mai provata con un libretto vero né con una fotocamera vera.
 - Librerie nuove: CameraX e Tesseract4Android. Permesso nuovo: fotocamera. 211 test, APK release 9,2 MB (era 1,4).
+
+## Correzioni dopo la prova dell'utente (0.1.0, mai pubblicata)
+
+- Audi A1 letta «AL»: per Audi, BMW e Citroën la cifra del modello scambiata per una lettera si corregge e si fa
+  controllare.

@@ -54,7 +54,7 @@ fun leggiLibretto(parole: List<Parola>, oggi: LocalDate): DatiLibretto {
         metti(Dato.TARGA, cerca("A", ::targa) ?: sciolte.firstNotNullOfOrNull { targaSciolta(it) })
         metti(Dato.IMMATRICOLAZIONE, cerca("B") { data(it, oggi) } ?: cercaOvunque(immatricolazioneAttuale) { data(it, oggi) })
         metti(Dato.MARCA, cerca("D1", ::marca) ?: cercaOvunque(emptySet()) { r -> marca(r)?.takeIf { marcaNota(r) != null } })
-        metti(Dato.MODELLO, cerca("D3", ::modello))
+        metti(Dato.MODELLO, cerca("D3") { modello(it, get(Dato.MARCA)?.valore) })
         metti(Dato.TELAIO, cerca("E", ::telaio) ?: sciolte.firstNotNullOfOrNull { telaioSciolto(it) })
         metti(Dato.CILINDRATA, cerca("P1") { numero(it, 400..8500) })
         metti(Dato.POTENZA, cerca("P2") { numero(it, 10..900) })
@@ -282,11 +282,27 @@ private fun marca(r: Riga): Letto? {
     return nomeProprio(r.testo).takeIf { t -> t.count { it.isLetter() } >= 2 }?.let { r.letto(it, false) }
 }
 
-private fun modello(r: Riga): Letto? {
+/** Le marche che chiamano i modelli con una lettera e una cifra: `A1`, `X3`, `C4`. */
+private val letteraECifra = mapOf("Audi" to "AQSRE", "BMW" to "XZIM", "Citroen" to "C")
+
+/**
+ * Stampato, un 1 somiglia a una L: `A1` diventa `AL`. Dove dopo la lettera ci va per forza una cifra la si
+ * rimette. `SL`, `CL` e simili sono modelli Mercedes veri: con le altre marche non si tocca niente.
+ */
+private fun conCifra(modello: String, marca: String?): String {
+    val sigla = modello.substringBefore(' ')
+    if (sigla.length != 2 || sigla[0] !in letteraECifra[marca].orEmpty()) return modello
+    val cifra = sigla[1].comeCifra()
+    return if (cifra.isDigit()) "${sigla[0]}$cifra" + modello.drop(2) else modello
+}
+
+private fun modello(r: Riga, marcaLetta: String?): Letto? {
     // Spesso la marca è ripetuta: «FIAT PANDA». Se però c'è solo quella (Smart, Mini) resta.
     val marca = marche.firstOrNull { (_, m) -> parole(r.testo).let { it.size > m.size && it.take(m.size) == m } }?.first
     val testo = if (marca != null) r.testo.drop(marca.length) else r.testo
-    return nomeProprio(testo).takeIf { t -> t.any { it.isLetterOrDigit() } }?.let { r.letto(it, true) }
+    val letto = nomeProprio(testo).takeIf { t -> t.any { it.isLetterOrDigit() } } ?: return null
+    val corretto = conCifra(letto, marca ?: marcaLetta)
+    return r.letto(corretto, corretto == letto)
 }
 
 /** `GRANDE PUNTO` diventa `Grande Punto`; le sigle corte o con cifre (`C3`, `500X`, `CLK`) restano come sono. */

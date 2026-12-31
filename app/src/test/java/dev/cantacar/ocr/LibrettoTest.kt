@@ -170,6 +170,24 @@ class LibrettoTest {
     }
 
     @Test
+    fun `una cifra del modello letta come lettera si corregge con la marca`() {
+        fun modello(marca: String, t: String) = leggi("(D.1) $marca", "(D.3) $t").campi[Dato.MODELLO]?.copy(zona = null)
+        assertEquals(Letto("A1", false), modello("AUDI", "AL"))
+        assertEquals("A1", modello("AUDI", "Al")?.valore)
+        assertEquals("A1 Sportback", modello("AUDI", "AUDI AI SPORTBACK")?.valore)
+        assertEquals("Q5", modello("AUDI", "QS")?.valore)
+        assertEquals("X1", modello("BMW", "XL")?.valore)
+        assertEquals("C1", modello("CITROEN", "CI")?.valore)
+        // Anche senza (D.1), se la marca è scritta insieme al modello.
+        assertEquals("A1", uno("(D.3) AUDI AL", Dato.MODELLO)?.valore)
+        // Letto bene: resta com'è, senza dubbi. E ciò che esiste davvero non si tocca.
+        assertEquals(Letto("A1", true), modello("AUDI", "A1"))
+        assertEquals(Letto("TT", true), modello("AUDI", "TT"))
+        assertEquals(Letto("SL", true), modello("MERCEDES-BENZ", "SL"))
+        assertEquals(Letto("500L", true), modello("FIAT", "500L"))
+    }
+
+    @Test
     fun `parole incerte danno un valore da controllare`() {
         assertFalse(leggi(*panda, fiducia = 40).campi.values.any { it.sicuro })
     }
