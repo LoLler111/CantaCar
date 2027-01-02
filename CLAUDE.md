@@ -241,6 +241,16 @@ via SAF, scansione con CameraX, `FormSection`/`FormTextField`, cestino e "Annull
 Palette: blu `#1F5FA8`, blu scuro `#123A6B`, corallo `#FF7A59`, giallo `#FFD166`, rosso `#E02D3C`.
 Rosso solo per ciò che è scaduto.
 
+## Pubblicazione
+
+- Guida: `docs/RILASCIO.md`. Workflow `release.yml`, a mano e solo dal branch principale: firma con i segreti del repo,
+  controlla la firma e crea `v<versionName>` con `CantaCar-<versionName>.apk`, che l'app propone a tutti.
+- L'app **non scarica e non installa da sola**: apre il link nel browser. Con il permesso di installare, Play Protect
+  segnalava CantaCard come dannosa.
+- La chiave la crea e la tiene l'utente. Ogni versione alza `versionCode` e `versionName` e ha le sue note in
+  `.github/release-notes/`.
+- Gli APK di prova hanno la chiave di debug: una versione vera non si installa sopra, serve copia e ripristino.
+
 ## Fasi (un commit per fase, ognuna funzionante)
 
 1. Scheletro, tema, icona, modello dati e salvataggio JSON.

@@ -98,3 +98,5 @@
 - Cambio letto da «TIPO CAMBIO = MEC» a pagina 3, già scelto nel modulo ma sempre da controllare.
 - Filtri GPL separati: fase gassosa ogni 15.000 km e fase liquida ogni 30.000, valori indicati dall'utente. Le auto già
   salvate ricevono il secondo da sole; se il vecchio «Filtri GPL» era già stato cambiato, la fase liquida è da verificare.
+- Workflow «Release» e guida per pubblicare su GitHub, come CantaCard. Script provati con una chiave usa e getta; riga
+  «Nuova versione» provata sull'emulatore con una release finta, fino all'apertura del browser. Nessuna release ancora.
