@@ -41,6 +41,15 @@ internal class Motore(context: Context, progresso: (Int) -> Unit) : AutoCloseabl
         }
     }
 
+    /** Le righe di numeri di un quadro strumenti, con punti e virgole: un decimale è il parziale, non i km. */
+    fun righe(quadro: Grigia, vista: Vista): List<String> {
+        val foto = quadro.larga(vista.larghezza)
+        api.pageSegMode = if (vista.blocco) TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK else TessBaseAPI.PageSegMode.PSM_SPARSE_TEXT
+        api.setVariable(TessBaseAPI.VAR_CHAR_WHITELIST, "0123456789.,")
+        api.setImage(foto.punti, foto.larghezza, foto.altezza, 1, foto.larghezza)
+        return api.utF8Text.orEmpty().lines().filter { it.isNotBlank() }
+    }
+
     /** Rilegge un pezzo dell'ultima foto cercando solo maiuscole e cifre: per targa, telaio e motore è più preciso. */
     fun sigla(foto: Grigia, zona: Zona): String {
         val m = (zona.basso - zona.alto) / 3

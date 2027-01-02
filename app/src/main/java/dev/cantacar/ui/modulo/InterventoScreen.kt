@@ -3,6 +3,8 @@ package dev.cantacar.ui.modulo
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -13,8 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -31,15 +35,17 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.cantacar.R
 import dev.cantacar.calcolo.Lavoro
 import dev.cantacar.calcolo.StimaKm
@@ -55,6 +61,7 @@ import dev.cantacar.modulo.CampoIntervento
 import dev.cantacar.modulo.CampoVoce
 import dev.cantacar.modulo.ModuloIntervento
 import dev.cantacar.modulo.ModuloVoce
+import dev.cantacar.ocr.QuadroActivity
 import dev.cantacar.ui.CampoData
 import dev.cantacar.ui.CampoNumero
 import dev.cantacar.ui.CampoTesto
@@ -70,6 +77,7 @@ import dev.cantacar.ui.TestoErrore
 import dev.cantacar.ui.TitoloSezione
 import dev.cantacar.ui.minuscolo
 import dev.cantacar.ui.nome
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -314,7 +322,7 @@ fun FoglioKm(
     auto: Auto,
     oggi: LocalDate,
     salvataggio: Boolean,
-    onSalva: (Int) -> Unit,
+    onSalva: (km: Int, origine: OrigineLettura) -> Unit,
     onEliminaLettura: (Lettura) -> Unit,
     onChiudi: () -> Unit,
 ) {
@@ -324,15 +332,36 @@ fun FoglioKm(
     val contrasto = km?.let { garage.contrastoOggi(auto.id, it, oggi) }
     val avvisa = contrasto != null && segnalato == testo
     val ultima = garage.ultimaLettura(auto.id)
+    val stima = StimaKm.di(garage, auto.id)
+    // Cambiato a mano dopo averlo letto, non viene più dal quadro.
+    var letto by rememberSaveable { mutableStateOf<String?>(null) }
+    val quadro = rememberQuadro {
+        testo = it.toString()
+        letto = testo
+    }
     val fuoco = remember { FocusRequester() }
-    ModalBottomSheet(onDismissRequest = onChiudi, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    // La tastiera si apre da sola una volta: tornando dal quadro coprirebbe il numero letto e «Salva».
+    var tastieraAperta by rememberSaveable { mutableStateOf(false) }
+    val foglio = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    // Se il telefono gira mentre si legge il quadro, al ritorno il foglio è aperto ma resta fuori dallo schermo.
+    val scope = rememberCoroutineScope()
+    LifecycleResumeEffect(Unit) {
+        val controllo = scope.launch {
+            delay(600)
+            if (foglio.targetValue == SheetValue.Hidden) foglio.show()
+        }
+        onPauseOrDispose { controllo.cancel() }
+    }
+    ModalBottomSheet(onDismissRequest = onChiudi, sheetState = foglio) {
         // Prima che la finestra del foglio sia attiva Android ignora la richiesta e la tastiera non si apre.
         val finestra = LocalWindowInfo.current
         val tastiera = LocalSoftwareKeyboardController.current
         LaunchedEffect(finestra) {
+            if (tastieraAperta) return@LaunchedEffect
             snapshotFlow { finestra.isWindowFocused }.first { it }
             fuoco.requestFocus()
             tastiera?.show()
+            tastieraAperta = true
         }
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
@@ -343,14 +372,19 @@ fun FoglioKm(
                 testo, { testo = it }, stringResource(R.string.lavori_km), Modifier.focusRequester(fuoco),
                 dentroRiquadro = true, stile = MaterialTheme.typography.headlineMedium,
             )
+            if (quadro != null) {
+                FilledTonalButton({ quadro(QuadroActivity.Contratto.Auto(ultima?.km, stima?.kmAl(oggi))) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.km_dal_quadro), textAlign = TextAlign.Center)
+                }
+            }
             val frasi = buildList {
                 if (avvisa) {
                     add(stringResource(R.string.km_contrasto, Formati.ilGiorno(contrasto.data, oggi).replaceFirstChar { it.uppercase() }, Formati.km(contrasto.km)))
                     if (contrasto.origine == OrigineLettura.INTERVENTO) add(stringResource(R.string.km_contrasto_intervento))
                 } else if (ultima != null) {
                     add(stringResource(R.string.km_ultima, Formati.km(ultima.km), Formati.ilGiorno(ultima.data, oggi)))
-                    val stima = StimaKm.di(garage, auto.id)?.circa(oggi)
-                    if (stima != null) add(stringResource(R.string.km_stima, Formati.km(stima)))
+                    val circa = stima?.circa(oggi)
+                    if (circa != null) add(stringResource(R.string.km_stima, Formati.km(circa)))
                 }
             }
             TestoErrore(frasi.joinToString(" "), errore = avvisa)
@@ -359,7 +393,7 @@ fun FoglioKm(
             }
             PulsanteGrande(
                 stringResource(if (avvisa) R.string.km_salva_stesso else R.string.azione_salva),
-                { if (contrasto != null && !avvisa) segnalato = testo else km?.let(onSalva) },
+                { if (contrasto != null && !avvisa) segnalato = testo else km?.let { onSalva(it, if (testo == letto) OrigineLettura.FOTO else OrigineLettura.MANO) } },
                 enabled = km != null && !salvataggio,
             )
         }

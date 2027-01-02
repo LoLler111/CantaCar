@@ -9,7 +9,7 @@
     <!-- Rimette in programma gli avvisi dopo un riavvio del telefono. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Solo per fotografare il libretto, chiesto al primo uso; l'app si installa anche senza fotocamera. -->
+    <!-- Solo per fotografare il libretto e leggere i km dal quadro, chiesto al primo uso; l'app si installa anche senza fotocamera. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature
         android:name="android.hardware.camera.any"
@@ -41,6 +41,11 @@
 
         <activity
             android:name=".ocr.ScattoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.CantaCar.Scatto" />
+
+        <activity
+            android:name=".ocr.QuadroActivity"
             android:exported="false"
             android:theme="@style/Theme.CantaCar.Scatto" />
 

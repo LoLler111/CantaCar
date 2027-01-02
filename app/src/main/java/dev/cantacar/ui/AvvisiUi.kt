@@ -14,19 +14,25 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.cantacar.R
 import dev.cantacar.app
 import dev.cantacar.avvisi.Avviso
+import dev.cantacar.avvisi.Cadenza
 import dev.cantacar.avvisi.TestoAvviso
 import dev.cantacar.calcolo.Scadenza
 import dev.cantacar.calcolo.StimaKm
@@ -112,6 +118,20 @@ fun SezioneAvvisi(imposta: (Boolean, Boolean) -> Unit) {
             stringResource(R.string.avvisi_scadenze), scelte.scadenze, { imposta(it, scelte.km) }, stringResource(R.string.avvisi_scadenze_sotto),
         )
         RigaInterruttore(stringResource(R.string.avvisi_km), scelte.km, { imposta(scelte.scadenze, it) }, stringResource(R.string.avvisi_km_sotto))
+        if (scelte.km) {
+            Riquadro {
+                Text(stringResource(R.string.avvisi_km_ogni), style = MaterialTheme.typography.titleMedium)
+                val cadenze = listOf(
+                    Cadenza.DUE_SETTIMANE to stringResource(R.string.avvisi_km_due_settimane),
+                    Cadenza.MESE to stringResource(R.string.avvisi_km_mese),
+                    Cadenza.TRE_MESI to stringResource(R.string.avvisi_km_tre_mesi),
+                )
+                // Con i caratteri grandi "2 settimane" non sta in un terzo di riga.
+                for (riga in cadenze.chunked(if (LocalDensity.current.fontScale > 1.1f) 1 else 3)) {
+                    Scelta(riga, scelte.cadenza, { context.app.avvisi.imposta(it) }, Modifier.padding(top = 8.dp))
+                }
+            }
+        }
         if (bloccati) {
             RigaApri(stringResource(R.string.avvisi_bloccati), { context.apriImpostazioniAvvisi() }, stringResource(R.string.avvisi_bloccati_sotto))
         }

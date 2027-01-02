@@ -46,9 +46,13 @@ Confermato il 30/12/2026:
 - **Filtri GPL separati** (02/01/2027): fase gassosa ogni 15.000 km, fase liquida ogni 30.000.
 - **«Rivedi gli intervalli»** (02/01/2027): tutti gli intervalli in fila, da confermare o cambiare, con chi lo
   dice: costruttore, officina o io. Senza obblighi di legge, gomme e lavori personali.
+- **Km dal quadro dal vivo** (02/01/2027): si inquadra, i numeri letti diventano pulsanti e l'utente tocca quello
+  giusto. Niente scatto.
+- **Promemoria km con frequenza a scelta** (02/01/2027): 2 settimane, 1 mese (predefinito) o 3 mesi; si può spegnere.
 
 ## Aperto
 
+- Quadro strumenti provato solo su immagini inventate: servono prove su quadri veri, soprattutto a rulli e di notte.
 - Lettura provata su un solo libretto vero (Audi A1 del 2020): ne servono altri, di altre marche e anni.
 - Decorrenza dei 10 anni del serbatoio GPL: da confermare con un installatore prima di pubblicare.
 
@@ -106,7 +110,7 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
 - Ogni scadenza avvisa due volte: quando entra in scadenza e quando scade. Dopo un «Fatto» si ricomincia.
 - Al massimo un avviso al giorno per auto: i lavori dello stesso giorno stanno insieme. Tacciono le auto in
   archivio o nel cestino e i lavori da verificare.
-- Promemoria km: ultima lettura vecchia di un mese, una volta al mese, solo se c'è un lavoro a km. Se lo
+- Promemoria km: ultima lettura più vecchia della frequenza scelta (`Cadenza`), e poi a ogni frequenza, solo se c'è un lavoro a km. Se lo
   stesso giorno c'è una scadenza, passa al giorno dopo.
 - Con la sincronizzazione attiva prima si rilegge il file: un lavoro segnato altrove non deve avvisare.
 - Avvisi bloccati da Android: niente viene segnato come già detto.
@@ -232,6 +236,18 @@ bloccano. Il modulo sopravvive alla chiusura dell'app da parte di Android.
 - Il GPL aggiunto dopo può comparire solo su un'etichetta: P.3 può restare "benzina".
 - Foto di libretti veri solo in `privato/` (ignorata da git). Mai nel repo, nei test o nelle issue.
 - L'APK ha solo le librerie per arm64 e armv7. Release per l'emulatore: `-Pabi=x86_64`, mai da distribuire.
+
+### Quadro strumenti
+
+- Strada: `QuadroActivity` (CameraX dal vivo, solo la cornice) → `Motore.righe` e `leggiSegmenti` → `Quadro` (quali numeri
+  proporre) → `FoglioKm`. `Segmenti` e `Quadro` sono Kotlin puro e testati. Nessuna immagine si salva.
+- Tesseract non legge i display a sette segmenti: li legge `Segmenti.kt`. Una cifra dubbia scarta tutto il numero.
+- A ogni immagine cambia la grandezza (`Vista`): così i contachilometri a rulli si leggono molto più spesso.
+- Un numero si propone se torna: 2 volte se è credibile (da ultima lettura a 50.000 km oltre la stima), di più se è strano.
+  Uno strano si vede comunque, perché può essere sbagliata l'ultima lettura.
+- I pulsanti non cambiano mai posto. Il numero va nel campo e si salva solo con «Salva».
+- Origine `foto` solo se il numero letto non viene cambiato a mano. Una lettura a mano o da foto dello stesso giorno si sostituisce.
+- Prova su quadri finti: sull'emulatore `-camera-back imagefile:<file>`, riletto a ogni apertura della fotocamera.
 
 ## Stack
 

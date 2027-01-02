@@ -119,6 +119,35 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
         return Grigia(larghezza, altezza, out)
     }
 
+    /** Dal punto più scuro al più chiaro su tutta la scala: un quadro spento o di notte ha poco contrasto. */
+    fun contrastata(): Grigia {
+        val min = punti.minOf { it.toInt() and 0xFF }
+        val max = punti.maxOf { it.toInt() and 0xFF }
+        if (max - min !in 1..254) return this
+        return Grigia(larghezza, altezza, ByteArray(punti.size) { (((punti[it].toInt() and 0xFF) - min) * 255 / (max - min)).toByte() })
+    }
+
+    /** Rimpicciolita fino a [w] punti di larghezza, con la media dei punti che si uniscono. Mai ingrandita. */
+    fun larga(w: Int): Grigia {
+        if (w >= larghezza) return this
+        val h = maxOf(1, altezza * w / larghezza)
+        val out = ByteArray(w * h)
+        for (y in 0 until h) for (x in 0 until w) {
+            val (x0, x1) = x * larghezza / w to (x + 1) * larghezza / w
+            val (y0, y1) = y * altezza / h to (y + 1) * altezza / h
+            var somma = 0
+            for (yy in y0 until y1) for (xx in x0 until x1) somma += punto(xx, yy)
+            out[y * w + x] = (somma / ((x1 - x0) * (y1 - y0))).toByte()
+        }
+        return Grigia(w, h, out)
+    }
+
+    /** Solo [zona], che deve stare nella foto. */
+    fun ritaglio(zona: Zona): Grigia {
+        val w = zona.destra - zona.sinistra
+        return Grigia(w, zona.basso - zona.alto, ByteArray(w * (zona.basso - zona.alto)) { punti[(zona.alto + it / w) * larghezza + zona.sinistra + it % w] })
+    }
+
     private fun punto(x: Int, y: Int): Int = punti[y * larghezza + x].toInt() and 0xFF
 
     /** Quanto un punto differisce di solito da quelli intorno, in proporzione alla luce. Si guarda un campione. */
@@ -185,7 +214,7 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
     }
 
     /** Media a quadretti di lato [n]. */
-    private fun ridotta(n: Int): Grigia {
+    internal fun ridotta(n: Int): Grigia {
         val w = maxOf(1, larghezza / n)
         val h = maxOf(1, altezza / n)
         val out = ByteArray(w * h)
@@ -202,7 +231,7 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
     }
 
     /** Media su un quadrato di raggio [r], con le somme progressive. */
-    private fun mediata(r: Int): Grigia {
+    internal fun mediata(r: Int): Grigia {
         val w = larghezza
         val somme = LongArray((w + 1) * (altezza + 1))
         for (y in 0 until altezza) {

@@ -108,6 +108,11 @@
     <string name="scatto_torcia_spegni">Spegni la torcia</string>
     <string name="scatto_permesso_titolo">Serve la fotocamera</string>
     <string name="scatto_permesso_testo">CantaCar la usa solo per fotografare il libretto e leggerlo sul telefono. In alternativa scegli una foto dalla galleria o scrivi i dati a mano.</string>
+    <string name="quadro_aiuto">Accendi il quadro e metti i km totali nella cornice.</string>
+    <string name="quadro_scegli">Tocca i km totali, non il parziale.</string>
+    <string name="quadro_niente">Non leggo ancora i km: avvicinati ed evita i riflessi, o scrivili a mano.</string>
+    <string name="quadro_errore">Fotocamera non disponibile: scrivi i km a mano.</string>
+    <string name="quadro_permesso_testo">CantaCar la usa solo per leggere i km dal quadro strumenti, sul telefono e senza salvare foto. In alternativa scrivili a mano.</string>
     <string name="scatto_permesso_consenti">Consenti</string>
     <string name="scatto_permesso_impostazioni">Apri le impostazioni</string>
 
@@ -213,6 +218,7 @@
 
     <!-- Aggiorna i km -->
     <string name="km_titolo">Quanti km ha adesso?</string>
+    <string name="km_dal_quadro">Leggi dal quadro strumenti</string>
     <string name="km_ultima">Ultima lettura: %1$s, %2$s.</string>
     <string name="km_stima">Oggi dovrebbero essere circa %s.</string>
     <string name="km_contrasto">%1$s l\'auto aveva già %2$s. Se il numero nuovo è giusto, salvalo lo stesso.</string>
@@ -431,7 +437,11 @@
     <string name="avvisi_scadenze">Scadenze</string>
     <string name="avvisi_scadenze_sotto">Quando un lavoro si avvicina e quando scade</string>
     <string name="avvisi_km">Promemoria km</string>
-    <string name="avvisi_km_sotto">Una volta al mese, se non li hai aggiornati</string>
+    <string name="avvisi_km_sotto">Solo se non li hai aggiornati da un po\'</string>
+    <string name="avvisi_km_ogni">Ogni quanto?</string>
+    <string name="avvisi_km_due_settimane">2 settimane</string>
+    <string name="avvisi_km_mese">1 mese</string>
+    <string name="avvisi_km_tre_mesi">3 mesi</string>
     <string name="avvisi_proposta">Vuoi gli avvisi?</string>
     <string name="avvisi_proposta_sotto">Quando un lavoro si avvicina e quando scade</string>
     <string name="avvisi_attiva">Attiva</string>

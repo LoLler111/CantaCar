@@ -32,6 +32,10 @@ class AzioniTest {
 
     @Test
     fun unNumeroPiuBassoSiSegnalaMaNonContraSeStesso() {
+        val foto = garage("a").conKm("a", 71_500, oggi, 2L, OrigineLettura.FOTO)
+        assertEquals(OrigineLettura.FOTO, foto.ultimaLettura("a")?.origine)
+        assertEquals(foto.letture.size, foto.conKm("a", 71_510, oggi, 3L).letture.size)
+        assertNull(foto.contrastoOggi("a", 71_450, oggi))
         val g = garage("a").conKm("a", 714_500, oggi, 2L)
         assertNull(g.contrastoOggi("a", 71_450, oggi))
         assertEquals(71_400, g.contrastoOggi("a", 7_150, oggi)?.km)

@@ -22,6 +22,17 @@ data class Avviso(val auto: Auto, val scadenze: List<Scadenza> = emptyList()) {
 /** Titolo, riga chiusa e testo aperto di un avviso. */
 data class TestoAvviso(val titolo: String, val breve: String, val lungo: String)
 
+/** Ogni quanto chiedere i km. I codici sono salvati: non cambiano mai. */
+enum class Cadenza(val codice: String, private val giorni: Long = 0, private val mesi: Long = 0) {
+    DUE_SETTIMANE("2s", giorni = 14), MESE("1m", mesi = 1), TRE_MESI("3m", mesi = 3);
+
+    fun dopo(giorno: LocalDate): LocalDate = giorno.plusDays(giorni).plusMonths(mesi)
+
+    companion object {
+        fun leggi(codice: String?): Cadenza = entries.firstOrNull { it.codice == codice } ?: MESE
+    }
+}
+
 /** Cosa si è già detto, per non ripeterlo. Ogni telefono ha la sua: non va nelle copie né nella sincronizzazione. */
 data class Memoria(
     /** "autoId|lavoro" -> scadenza già avvisata e il suo stato. */
@@ -61,10 +72,16 @@ data class Memoria(
 
 /**
  * Gli avvisi di [oggi] e la memoria aggiornata. Un lavoro avvisa quando entra in scadenza e quando scade,
- * una volta sola per ogni scadenza. I km si chiedono se l'ultima lettura ha più di un mese, una volta al
- * mese. Auto in archivio o nel cestino: niente.
+ * una volta sola per ogni scadenza. I km si chiedono se l'ultima lettura è più vecchia della
+ * [cadenza], e poi a ogni [cadenza]. Auto in archivio o nel cestino: niente.
  */
-fun Garage.avvisi(memoria: Memoria, conScadenze: Boolean, conKm: Boolean, oggi: LocalDate): Pair<List<Avviso>, Memoria> {
+fun Garage.avvisi(
+    memoria: Memoria,
+    conScadenze: Boolean,
+    conKm: Boolean,
+    oggi: LocalDate,
+    cadenza: Cadenza = Cadenza.MESE,
+): Pair<List<Avviso>, Memoria> {
     val esistenti = auto.mapTo(HashSet()) { it.id }
     val viste = memoria.scadenze.filterKeys { it.substringBefore('|') in esistenti }.toMutableMap()
     val ultimo = memoria.ultimo.filterKeys { it in esistenti }.toMutableMap()
@@ -79,7 +96,7 @@ fun Garage.avvisi(memoria: Memoria, conScadenze: Boolean, conKm: Boolean, oggi: 
             nuove.forEach { viste["${auto.id}|${it.voce.chiave}"] = it.firma }
             // Questo avviso chiede già i km: niente promemoria il giorno dopo.
             if (nuove.any { it.aggiornaKm }) promemoria[auto.id] = oggi
-        } else if (conKm && kmVecchi(auto.id, promemoria[auto.id], oggi)) {
+        } else if (conKm && kmVecchi(auto.id, promemoria[auto.id], oggi, cadenza)) {
             avvisi += Avviso(auto)
             promemoria[auto.id] = oggi
         } else {
@@ -100,10 +117,10 @@ private fun Scadenza.daAvvisare(detto: String?): Boolean = when (stato) {
     Stato.IN_ORDINE, Stato.DA_VERIFICARE -> false
 }
 
-private fun Garage.kmVecchi(autoId: String, chiesti: LocalDate?, oggi: LocalDate): Boolean {
+private fun Garage.kmVecchi(autoId: String, chiesti: LocalDate?, oggi: LocalDate, cadenza: Cadenza): Boolean {
     // Senza un lavoro a km il numero non serve a niente.
     if (voci.none { it.autoId == autoId && it.attiva && it.ogniKm != null }) return false
-    val vecchio = { giorno: LocalDate? -> giorno == null || giorno > oggi || giorno.plusMonths(1) <= oggi }
+    val vecchio = { giorno: LocalDate? -> giorno == null || giorno > oggi || cadenza.dopo(giorno) <= oggi }
     return vecchio(ultimaLettura(autoId)?.data) && vecchio(chiesti)
 }
 

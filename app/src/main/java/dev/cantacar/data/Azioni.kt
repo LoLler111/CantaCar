@@ -15,15 +15,15 @@ val Garage.cestino: List<Auto> get() = auto.filter { it.eliminataIl != null }
  * Salva i km letti oggi. Una lettura a mano dello stesso giorno viene corretta invece di restare come
  * doppione: se si sbaglia a scrivere basta riscrivere.
  */
-fun Garage.conKm(autoId: String, km: Int, oggi: LocalDate, adesso: Long): Garage =
-    con((diOggi(autoId, oggi) ?: Lettura(Garage.nuovoId(), autoId, oggi, km)).copy(km = km, updatedAt = adesso))
+fun Garage.conKm(autoId: String, km: Int, oggi: LocalDate, adesso: Long, origine: OrigineLettura = OrigineLettura.MANO): Garage =
+    con((diOggi(autoId, oggi) ?: Lettura(Garage.nuovoId(), autoId, oggi, km)).copy(km = km, origine = origine, updatedAt = adesso))
 
 /** La lettura che contraddice [km] letti oggi, da mostrare per chiedere conferma. */
 fun Garage.contrastoOggi(autoId: String, km: Int, oggi: LocalDate): Lettura? =
     copy(letture = letture - listOfNotNull(diOggi(autoId, oggi)).toSet()).letturaInContrasto(autoId, oggi, km)
 
 private fun Garage.diOggi(autoId: String, oggi: LocalDate) =
-    letture.firstOrNull { it.autoId == autoId && it.data == oggi && it.origine == OrigineLettura.MANO }
+    letture.firstOrNull { it.autoId == autoId && it.data == oggi && it.origine != OrigineLettura.INTERVENTO }
 
 fun Garage.senzaLettura(id: String, adesso: Long): Garage =
     copy(letture = letture.filter { it.id != id }, eliminati = eliminati + (id to adesso))
