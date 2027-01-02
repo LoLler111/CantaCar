@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
@@ -99,6 +100,7 @@ class ScattoActivity : ComponentActivity() {
                         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
                     },
                     onChiudi = ::finish,
+                    perche = R.string.scatto_permesso_testo,
                 ) {
                     Fotocamera(onScatta = ::scatta, onChiudi = ::finish)
                 }
@@ -140,12 +142,14 @@ class ScattoActivity : ComponentActivity() {
     }
 }
 
+/** Mostra [contenuto] solo con il permesso; se manca lo chiede e spiega [perche] serve. */
 @Composable
-private fun PermessoFotocamera(
+internal fun PermessoFotocamera(
     concesso: () -> Boolean,
     siPuoChiedere: () -> Boolean,
     onImpostazioni: () -> Unit,
     onChiudi: () -> Unit,
+    @StringRes perche: Int,
     contenuto: @Composable () -> Unit,
 ) {
     var ok by remember { mutableStateOf(concesso()) }
@@ -171,7 +175,7 @@ private fun PermessoFotocamera(
         contenuto()
     } else if (chiesto) {
         Schermata(testata = { Testata(stringResource(R.string.scatto_permesso_titolo), onIndietro = onChiudi, chiudi = true) }) {
-            item { Text(stringResource(R.string.scatto_permesso_testo), style = MaterialTheme.typography.bodyLarge) }
+            item { Text(stringResource(perche), style = MaterialTheme.typography.bodyLarge) }
             item {
                 PulsanteGrande(
                     stringResource(if (bloccato) R.string.scatto_permesso_impostazioni else R.string.scatto_permesso_consenti),
@@ -241,13 +245,7 @@ private fun Fotocamera(onScatta: (ImageCapture, onFallito: () -> Unit) -> Unit, 
                     modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
                 )
                 if (camera?.cameraInfo?.hasFlashUnit() == true) {
-                    IconButton(onClick = { torcia = !torcia }, modifier = if (torcia) Modifier.clip(CircleShape).background(Brand.Giallo) else Modifier) {
-                        Icon(
-                            painterResource(if (torcia) R.drawable.ic_flash_off else R.drawable.ic_flash_on),
-                            stringResource(if (torcia) R.string.scatto_torcia_spegni else R.string.scatto_torcia_accendi),
-                            tint = if (torcia) Color.Black else Color.White,
-                        )
-                    }
+                    PulsanteTorcia(torcia) { torcia = it }
                 }
             }
         }
@@ -277,5 +275,16 @@ private fun Fotocamera(onScatta: (ImageCapture, onFallito: () -> Unit) -> Unit, 
                 Box(contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Brand.Blu, modifier = Modifier.size(32.dp)) }
             }
         }
+    }
+}
+
+@Composable
+internal fun PulsanteTorcia(accesa: Boolean, onCambia: (Boolean) -> Unit) {
+    IconButton(onClick = { onCambia(!accesa) }, modifier = if (accesa) Modifier.clip(CircleShape).background(Brand.Giallo) else Modifier) {
+        Icon(
+            painterResource(if (accesa) R.drawable.ic_flash_off else R.drawable.ic_flash_on),
+            stringResource(if (accesa) R.string.scatto_torcia_spegni else R.string.scatto_torcia_accendi),
+            tint = if (accesa) Color.Black else Color.White,
+        )
     }
 }

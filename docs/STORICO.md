@@ -111,3 +111,16 @@
   file di sincronizzazione, lo toglie solo da lì; il telefono che ce l'ha lo tiene.
 - Provata sull'emulatore (Android 9) sopra dati già salvati: conferma, modifica, valore mancante, riavvio, ritorno al
   generico, caratteri grandi. «Cambia» sta prima di «Va bene»: un doppio tocco non apre la modifica. 227 test, APK 9,2 MB.
+
+## 0.3.0
+
+- Km dal quadro strumenti, dal vivo: cornice, numeri letti come pulsanti fermi, scelta dell'utente. `Quadro` e `Segmenti` in
+  Kotlin puro. Nessuna libreria né permesso nuovo.
+- Tesseract non legge i display a sette segmenti (0 su 20): lettore scritto apposta.
+- Misure su 80 quadri inventati, con tutta la catena dell'app e Tesseract sul PC (numero giusto tra i pulsanti entro 9
+  immagini): schermi digitali 20 su 20, segmenti scuri 20, segmenti chiari 20, rulli 16. Con immagini mosse 20, 19, 20 e
+  16; buie e sgranate 19, 19, 20 e 10. Mai provato con un quadro vero.
+- Provata sull'emulatore (Android 9) con la fotocamera che mostra un'immagine: schermo digitale, segmenti, rulli, permesso
+  negato e concesso, telefono girato, caratteri grandi, salvataggio. Corretto il foglio dei km, che restava invisibile se
+  il telefono girava durante la lettura.
+- Promemoria km ogni 2 settimane, 1 mese o 3 mesi. 245 test, APK 9,2 MB.

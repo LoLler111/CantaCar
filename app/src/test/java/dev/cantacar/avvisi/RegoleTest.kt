@@ -33,9 +33,9 @@ class RegoleTest {
     private var memoria = Memoria()
 
     /** I giorni in cui [garage] avvisa, da [dal] ad [al], con il motivo. */
-    private fun giorni(garage: Garage, dal: LocalDate, al: LocalDate, scadenze: Boolean = true, km: Boolean = false): List<Pair<String, String>> =
+    private fun giorni(garage: Garage, dal: LocalDate, al: LocalDate, scadenze: Boolean = true, km: Boolean = false, cadenza: Cadenza = Cadenza.MESE): List<Pair<String, String>> =
         generateSequence(dal) { it.plusDays(1) }.takeWhile { it <= al }.flatMap { giorno ->
-            val (avvisi, dopo) = garage.avvisi(memoria, scadenze, km, giorno)
+            val (avvisi, dopo) = garage.avvisi(memoria, scadenze, km, giorno, cadenza)
             // Come sul telefono: tra un giorno e l'altro la memoria passa dal disco.
             memoria = Memoria.leggi(dopo.codifica())
             assertEquals(dopo, memoria)
@@ -122,6 +122,19 @@ class RegoleTest {
         )
         val letti = garage().con(Lettura("l2", "a", LocalDate.of(2027, 4, 16), 66_000))
         assertEquals(listOf("2027-05-16" to "km"), giorni(letti, LocalDate.of(2027, 4, 16), LocalDate.of(2027, 5, 31), scadenze = false, km = true))
+    }
+
+    @Test
+    fun iKmSiChiedonoOgniQuantoVuoleLUtente() {
+        fun primi(cadenza: Cadenza): List<String> {
+            memoria = Memoria()
+            return giorni(garage(), inizio, LocalDate.of(2027, 7, 15), scadenze = false, km = true, cadenza = cadenza).map { it.first }.take(2)
+        }
+        assertEquals(listOf("2027-01-15", "2027-01-29"), primi(Cadenza.DUE_SETTIMANE))
+        assertEquals(listOf("2027-02-01", "2027-03-01"), primi(Cadenza.MESE))
+        assertEquals(listOf("2027-04-01", "2027-07-01"), primi(Cadenza.TRE_MESI))
+        assertEquals(Cadenza.TRE_MESI, Cadenza.leggi("3m"))
+        assertEquals(Cadenza.MESE, Cadenza.leggi(null))
     }
 
     @Test

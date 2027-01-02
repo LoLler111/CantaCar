@@ -336,8 +336,8 @@ fun App(
     garage.auto.firstOrNull { it.id == kmDi }?.let { auto ->
         FoglioKm(
             garage, auto, oggi, salvataggio,
-            onSalva = { km ->
-                esegui(dopo = { kmDi = null }) { it.conKm(auto.id, km, oggi, adesso()) }
+            onSalva = { km, origine ->
+                esegui(dopo = { kmDi = null }) { it.conKm(auto.id, km, oggi, adesso(), origine) }
             },
             onEliminaLettura = { lettura -> esegui { it.senzaLettura(lettura.id, adesso()) } },
             onChiudi = { kmDi = null },

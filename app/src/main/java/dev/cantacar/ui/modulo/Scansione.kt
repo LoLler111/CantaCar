@@ -39,6 +39,7 @@ import dev.cantacar.ocr.Dato
 import dev.cantacar.ocr.Foto
 import dev.cantacar.ocr.LettoreLibretto.Motivo
 import dev.cantacar.ocr.LettoreLibretto.Stato
+import dev.cantacar.ocr.QuadroActivity
 import dev.cantacar.ocr.ScattoActivity
 import dev.cantacar.ui.Riquadro
 import dev.cantacar.ui.TestoErrore
@@ -75,6 +76,18 @@ internal fun rememberFonteFoto(): FonteFoto {
         fotocamera = if (ceFotocamera) ({ fotocamera.apri(Unit) }) else null,
         galleria = { galleria.apri(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
     )
+}
+
+/** Apre la lettura dei km dal quadro strumenti. `null` sui dispositivi senza fotocamera. */
+@Composable
+internal fun rememberQuadro(onLetto: (Int) -> Unit): ((QuadroActivity.Contratto.Auto) -> Unit)? {
+    val app = LocalContext.current.app
+    val quadro = rememberLauncherForActivityResult(QuadroActivity.Contratto()) { km -> km?.let(onLetto) }
+    val ceFotocamera = remember { app.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
+    return if (!ceFotocamera) null else { auto ->
+        app.scegliendoFile = true
+        quadro.launch(auto)
+    }
 }
 
 /** In cima al modulo: scansiona, a che punto è la lettura, cosa ha trovato. */

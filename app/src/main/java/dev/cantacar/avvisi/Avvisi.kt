@@ -43,6 +43,7 @@ class Avvisi(
     data class Scelte(
         val scadenze: Boolean,
         val km: Boolean,
+        val cadenza: Cadenza = Cadenza.MESE,
         /** Mostrare la riga che propone gli avvisi: solo dopo aver aggiunto un'auto, mai all'avvio. */
         val proposta: Boolean = false,
     ) {
@@ -53,7 +54,9 @@ class Avvisi(
     private val notifiche = context.getSystemService(NotificationManager::class.java)
     private val mutex = Mutex()
 
-    private val _scelte = MutableStateFlow(Scelte(prefs.getBoolean(SCADENZE, false), prefs.getBoolean(KM, false)))
+    private val _scelte = MutableStateFlow(
+        Scelte(prefs.getBoolean(SCADENZE, false), prefs.getBoolean(KM, false), Cadenza.leggi(prefs.getString(CADENZA, null))),
+    )
     val scelte: StateFlow<Scelte> = _scelte.asStateFlow()
 
     /** Da chiamare dopo aver aggiunto un'auto. Se l'utente ha già risposto non si propone più. */
@@ -70,9 +73,15 @@ class Avvisi(
             // Appena accesi si è già dentro l'app: il primo controllo è domani mattina.
             if (!erano) putString(CONTROLLO, LocalDate.now().toString())
         }
-        _scelte.value = Scelte(scadenze, km)
+        _scelte.update { Scelte(scadenze, km, it.cadenza) }
         if (scadenze || km) creaCanali()
         programma()
+    }
+
+    /** Ogni quanto chiedere i km. */
+    fun imposta(cadenza: Cadenza) {
+        prefs.edit { putString(CADENZA, cadenza.codice) }
+        _scelte.update { it.copy(cadenza = cadenza) }
     }
 
     /** Android non li lascia passare: tutti, oppure uno dei due tipi accesi. */
@@ -115,6 +124,7 @@ class Avvisi(
                     conScadenze = scelte.scadenze && !spento(SCADENZE),
                     conKm = scelte.km && !spento(KM),
                     oggi = oggi,
+                    cadenza = scelte.cadenza,
                 )
                 avvisi.forEach { mostra(it, context.resources.testo(it, garage, oggi), oggi) }
                 prefs.edit { putString(MEMORIA, memoria.codifica()) }
@@ -168,6 +178,7 @@ class Avvisi(
     private companion object {
         const val SCADENZE = "scadenze"
         const val KM = "km"
+        const val CADENZA = "cadenza"
         const val RISPOSTO = "risposto"
         const val CONTROLLO = "controllo"
         const val MEMORIA = "memoria"
