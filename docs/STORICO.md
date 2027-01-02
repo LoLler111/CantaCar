@@ -100,3 +100,14 @@
   salvate ricevono il secondo da sole; se il vecchio «Filtri GPL» era già stato cambiato, la fase liquida è da verificare.
 - Workflow «Release» e guida per pubblicare su GitHub, come CantaCard. Script provati con una chiave usa e getta; riga
   «Nuova versione» provata sull'emulatore con una release finta, fino all'apertura del browser. Nessuna release ancora.
+
+## 0.1.0, 02/01/2027
+
+- Prima versione pubblicata su GitHub, come anteprima. Chiave di firma creata dall'utente dal telefono, con Termux.
+
+## 0.2.0
+
+- «Rivedi gli intervalli» e «Chi lo dice?». Campo nuovo facoltativo `fonte` nelle voci: la 0.1.0 lo ignora e, se riscrive il
+  file di sincronizzazione, lo toglie solo da lì; il telefono che ce l'ha lo tiene.
+- Provata sull'emulatore (Android 9) sopra dati già salvati: conferma, modifica, valore mancante, riavvio, ritorno al
+  generico, caratteri grandi. «Cambia» sta prima di «Va bene»: un doppio tocco non apre la modifica. 227 test, APK 9,2 MB.

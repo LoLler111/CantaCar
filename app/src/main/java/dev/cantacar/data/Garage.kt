@@ -37,6 +37,14 @@ enum class OrigineIntervallo(override val codice: String) : Codificato {
     GENERICO("generico"), UTENTE("utente"), CASA("casa")
 }
 
+/** Chi ha indicato all'utente un intervallo [OrigineIntervallo.UTENTE]. Serve solo a ricordarlo: nel calcolo valgono uguale. */
+enum class Fonte(override val codice: String) : Codificato {
+    /** Il libretto di manutenzione dell'auto o dell'impianto. */
+    COSTRUTTORE("costruttore"),
+    OFFICINA("officina"),
+    IO("io"),
+}
+
 /** Cosa si sa di una voce senza interventi. "Fatto" non è qui: è un [Intervento]. */
 enum class StatoIniziale(override val codice: String) : Codificato {
     /** Si conta dall'inizio del componente. */
@@ -112,6 +120,7 @@ data class Voce(
      */
     val scadenzaFissa: LocalDate? = null,
     val origine: OrigineIntervallo = OrigineIntervallo.GENERICO,
+    val fonte: Fonte? = null,
     val attiva: Boolean = true,
     /** "Chiedi in officina l'intervallo per il tuo motore". */
     val promemoriaSenzaIntervallo: Boolean = false,

@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -44,6 +45,7 @@ import dev.cantacar.calcolo.Lavoro
 import dev.cantacar.calcolo.StimaKm
 import dev.cantacar.calcolo.chiave
 import dev.cantacar.data.Auto
+import dev.cantacar.data.Fonte
 import dev.cantacar.data.Garage
 import dev.cantacar.data.Lettura
 import dev.cantacar.data.OrigineLettura
@@ -274,6 +276,22 @@ fun VoceScreen(auto: Auto, voce: Voce?, salvataggio: Boolean, onSalva: (ModuloVo
                     errore = testo(visibili[CampoVoce.INTERVALLO]),
                     aiuto = stringResource(R.string.voce_spiega).takeIf { voce != null },
                 )
+            }
+        }
+        if (ModuloVoce.chiedeFonte(tipo)) {
+            item(key = "fonte") {
+                Riquadro {
+                    Text(stringResource(R.string.voce_fonte), style = MaterialTheme.typography.titleMedium)
+                    val fonti = listOf(
+                        Fonte.COSTRUTTORE to stringResource(R.string.voce_fonte_costruttore),
+                        Fonte.OFFICINA to stringResource(R.string.voce_fonte_officina),
+                        Fonte.IO to stringResource(R.string.voce_fonte_io),
+                    )
+                    // Con i caratteri grandi "Costruttore" non sta in un terzo di riga.
+                    for (riga in fonti.chunked(if (LocalDensity.current.fontScale > 1.1f) 1 else 3)) {
+                        Scelta(riga, m.fonte, { m = m.copy(fonte = it) })
+                    }
+                }
             }
         }
         if (pronto) {

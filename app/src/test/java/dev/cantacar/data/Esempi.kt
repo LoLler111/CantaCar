@@ -44,4 +44,12 @@ internal object Esempi {
         ),
         eliminati = mapOf("x1" to 1798500000000L),
     )
+
+    /** Lo stesso garage di `compat/v0.2.0-garage.json`: in più chi ha indicato un intervallo. */
+    val garage020 = garage.copy(
+        voci = garage.voci + Voce(
+            "v5", "a1", "a1-auto", "olio_motore", ogniKm = 15_000, ogniMesi = 12,
+            origine = OrigineIntervallo.UTENTE, fonte = Fonte.OFFICINA, updatedAt = T,
+        ),
+    )
 }

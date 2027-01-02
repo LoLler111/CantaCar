@@ -72,14 +72,15 @@ class GarageJsonTest {
     fun iCodiciSconosciutiPrendonoIlValorePiuPrudente() {
         val letto = json(
             """"auto":[{"id":"a","nome":"X","carburante":"idrogeno"}],
-            "voci":[{"id":"v","autoId":"a","componenteId":"a-auto","tipoLavoro":"olio","origine":"boh","statoIniziale":"boh"}]""",
+            "voci":[{"id":"v","autoId":"a","componenteId":"a-auto","tipoLavoro":"olio","origine":"boh","fonte":"boh","statoIniziale":"boh"}]""",
         )
         assertEquals(Carburante.ALTRO, letto.garage.auto.single().carburante)
         val voce = letto.garage.voci.single()
         // Mai sostituita da un piano futuro, mai una data inventata.
         assertEquals(OrigineIntervallo.UTENTE, voce.origine)
+        assertNull(voce.fonte)
         assertEquals(StatoIniziale.NON_LO_SO, voce.statoIniziale)
-        assertEquals(3, letto.perdite)
+        assertEquals(4, letto.perdite)
     }
 
     @Test

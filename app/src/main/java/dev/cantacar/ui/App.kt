@@ -53,6 +53,7 @@ import dev.cantacar.data.togliDalCestino
 import dev.cantacar.modulo.ModuloAuto
 import dev.cantacar.modulo.ModuloIntervento
 import dev.cantacar.modulo.conStatoIniziale
+import dev.cantacar.modulo.confermaIntervallo
 import dev.cantacar.modulo.segui
 import dev.cantacar.modulo.voceGenerica
 import dev.cantacar.ui.modulo.FoglioKm
@@ -65,7 +66,7 @@ import java.io.IOException
 import java.time.LocalDate
 
 private enum class Tipo {
-    AUTO, NUOVA_AUTO, MODIFICA_AUTO, VERIFICA, LAVORO, NON_SEGUITI, STORICO, ARCHIVIO, IMPOSTAZIONI,
+    AUTO, NUOVA_AUTO, MODIFICA_AUTO, VERIFICA, LAVORO, NON_SEGUITI, INTERVALLI, STORICO, ARCHIVIO, IMPOSTAZIONI,
 
     /** Un lavoro fatto nuovo: [Pagina.arg] è il lavoro già scelto, [Pagina.oggi] se la data è oggi. */
     FATTO,
@@ -195,6 +196,7 @@ fun App(
                 lavoro = { vai(Pagina(Tipo.LAVORO, auto.id, it.id)) },
                 verifica = { vai(Pagina(Tipo.VERIFICA, auto.id)) },
                 storico = { vai(Pagina(Tipo.STORICO, auto.id)) },
+                intervalli = { vai(Pagina(Tipo.INTERVALLI, auto.id)) },
                 nonSeguiti = { vai(Pagina(Tipo.NON_SEGUITI, auto.id)) },
                 nuovoLavoro = { vai(Pagina(Tipo.VOCE, auto.id)) },
                 modifica = { vai(Pagina(Tipo.MODIFICA_AUTO, auto.id)) },
@@ -261,6 +263,9 @@ fun App(
             )
             p.tipo == Tipo.VERIFICA -> VerificaScreen(garage, auto, oggi, ::indietro, { vai(Pagina(Tipo.LAVORO, auto.id, it.id)) }, fatto, intervallo)
             p.tipo == Tipo.STORICO -> StoricoScreen(garage, auto, ::indietro, apri)
+            p.tipo == Tipo.INTERVALLI -> IntervalliScreen(
+                garage, auto, oggi, ::indietro, { v -> esegui { it.confermaIntervallo(v, adesso()) } }, intervallo,
+            )
             p.tipo == Tipo.NON_SEGUITI -> NonSeguitiScreen(garage, auto, ::indietro) { v -> esegui { it.segui(v, true, adesso()) } }
             p.tipo == Tipo.FATTO -> {
                 val id = rememberSaveable { Garage.nuovoId() }

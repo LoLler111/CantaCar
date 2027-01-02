@@ -264,7 +264,9 @@
     <string name="lavoro_nessuna_data">Nessuna scadenza</string>
     <string name="origine_generico">Valore generico, indicativo</string>
     <string name="origine_legge">Obbligo di legge</string>
-    <string name="origine_utente">Scritto da te</string>
+    <string name="origine_utente">Scelto da te</string>
+    <string name="origine_costruttore">Indicato dal costruttore</string>
+    <string name="origine_officina">Indicato dall\'officina</string>
     <string name="origine_casa">Piano della casa</string>
     <string name="lavoro_torna_generico">Torna al valore generico</string>
     <string name="lavoro_segui">Segui questo lavoro</string>
@@ -290,6 +292,25 @@
     <string name="voce_data_gomme">Si ripete ogni anno in questo giorno.</string>
     <string name="voce_spiega">Bastano i km o i mesi. Con tutti e due vale quello che arriva prima.</string>
     <string name="voce_spiega_officina">Scrivi il numero che trovi nel libretto di manutenzione o che ti dà l\'officina per il tuo motore.</string>
+
+    <string name="voce_fonte">Chi lo dice?</string>
+    <string name="voce_fonte_costruttore">Costruttore</string>
+    <string name="voce_fonte_officina">Officina</string>
+    <string name="voce_fonte_io">Io</string>
+
+    <!-- Rivedi gli intervalli -->
+    <string name="intervalli_titolo">Rivedi gli intervalli</string>
+    <plurals name="intervalli_mancano">
+        <item quantity="one">Uno da confermare</item>
+        <item quantity="many">%d da confermare</item>
+        <item quantity="other">%d da confermare</item>
+    </plurals>
+    <string name="intervalli_finito">Tutti confermati</string>
+    <string name="intervalli_spiega">Controllali con il libretto di manutenzione o in officina. Quelli che confermi o cambi restano tuoi.</string>
+    <string name="intervalli_da_confermare">Valore generico, da confermare</string>
+    <string name="intervalli_va_bene">Va bene</string>
+    <string name="intervalli_cambia">Cambia</string>
+    <string name="intervalli_esclusi">Qui non ci sono gli obblighi di legge, il cambio gomme e i lavori aggiunti da te.</string>
 
     <!-- Storico -->
     <string name="storico_titolo">Storico</string>
