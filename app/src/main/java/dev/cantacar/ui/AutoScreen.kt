@@ -44,6 +44,8 @@ import dev.cantacar.calcolo.scadenze
 import dev.cantacar.data.Auto
 import dev.cantacar.data.Garage
 import dev.cantacar.data.Voce
+import dev.cantacar.modulo.daConfermare
+import dev.cantacar.modulo.intervalli
 import dev.cantacar.modulo.nonSeguiti
 import java.time.LocalDate
 
@@ -55,6 +57,7 @@ class AzioniAuto(
     val lavoro: (Voce) -> Unit,
     val verifica: () -> Unit,
     val storico: () -> Unit,
+    val intervalli: () -> Unit,
     val nonSeguiti: () -> Unit,
     val nuovoLavoro: () -> Unit,
     val modifica: () -> Unit,
@@ -70,6 +73,7 @@ fun AutoScreen(garage: Garage, auto: Auto, oggi: LocalDate, onIndietro: (() -> U
     val res = LocalResources.current
     val scadenze = remember(garage, auto.id, oggi) { garage.scadenze(auto.id, oggi).groupBy { it.stato } }
     val nonSeguiti = remember(garage, auto.id) { garage.nonSeguiti(auto.id).size }
+    val intervalli = remember(garage, auto.id, oggi) { garage.intervalli(auto.id, oggi) }
     val scaduti = scadenze[Stato.SCADUTO].orEmpty()
     val inScadenza = scadenze[Stato.IN_SCADENZA].orEmpty()
     val altri = scadenze[Stato.IN_ORDINE].orEmpty()
@@ -127,6 +131,15 @@ fun AutoScreen(garage: Garage, auto: Auto, oggi: LocalDate, onIndietro: (() -> U
             }
         }
         item(key = "storico") { RigaApri(stringResource(R.string.storico_titolo), azioni.storico) }
+        if (intervalli.isNotEmpty()) {
+            item(key = "intervalli") {
+                val mancano = intervalli.count { it.daConfermare }
+                RigaApri(
+                    stringResource(R.string.intervalli_titolo), azioni.intervalli,
+                    if (mancano > 0) pluralStringResource(R.plurals.intervalli_mancano, mancano, mancano) else null,
+                )
+            }
+        }
         if (nonSeguiti > 0) item(key = "nonSeguiti") { RigaApri(stringResource(R.string.non_seguiti_titolo), azioni.nonSeguiti) }
         item { PulsanteGrande(stringResource(R.string.azione_aggiungi_lavoro), azioni.nuovoLavoro, secondario = true) }
         item { Nota(stringResource(R.string.avvertenza_piano)) }

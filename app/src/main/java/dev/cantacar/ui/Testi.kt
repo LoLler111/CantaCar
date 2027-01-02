@@ -12,6 +12,7 @@ import dev.cantacar.calcolo.StimaKm
 import dev.cantacar.calcolo.chiave
 import dev.cantacar.data.Auto
 import dev.cantacar.data.Carburante
+import dev.cantacar.data.Fonte
 import dev.cantacar.data.Garage
 import dev.cantacar.data.OrigineIntervallo
 import dev.cantacar.data.RigaStorico
@@ -108,16 +109,9 @@ private fun Resources.quandoData(s: Scadenza, data: LocalDate, oggi: LocalDate, 
 
 /** Cosa fare per un lavoro senza scadenza. */
 fun Resources.daVerificare(s: Scadenza): String {
-    val lavoro = s.lavoro
     val cosa = when (s.motivo) {
         Motivo.NON_LO_SO -> getString(if (s.legge) R.string.verifica_non_so_legge else R.string.verifica_non_so, intervallo(s.voce))
-        Motivo.SENZA_INTERVALLO -> getString(
-            when (lavoro) {
-                Lavoro.BOMBOLE_METANO -> R.string.verifica_cartellino
-                Lavoro.DISTRIBUZIONE -> R.string.verifica_chiedi_distribuzione
-                else -> R.string.verifica_chiedi
-            },
-        )
+        Motivo.SENZA_INTERVALLO -> senzaIntervallo(s.voce)
         Motivo.MANCA_LA_PARTENZA -> getString(if (s.voce.ogniMesi != null) R.string.verifica_manca_data else R.string.verifica_manca_km)
         Motivo.SERVE_NUOVA_DATA -> getString(R.string.verifica_nuova_data)
         Motivo.MANCANO_I_KM -> getString(R.string.verifica_mancano_km)
@@ -126,6 +120,15 @@ fun Resources.daVerificare(s: Scadenza): String {
     val ultima = s.partenza?.takeIf { it.daIntervento }?.let { dataEKm(it.data, it.km) }
     return if (ultima.isNullOrEmpty()) cosa else getString(R.string.verifica_ultima, ultima) + " " + cosa
 }
+
+/** Dove trovare l'intervallo che manca. */
+fun Resources.senzaIntervallo(voce: Voce): String = getString(
+    when (Lavoro.di(voce.tipoLavoro)) {
+        Lavoro.BOMBOLE_METANO -> R.string.verifica_cartellino
+        Lavoro.DISTRIBUZIONE -> R.string.verifica_chiedi_distribuzione
+        else -> R.string.verifica_chiedi
+    },
+)
 
 fun dataEKm(data: LocalDate?, km: Int?): String =
     listOfNotNull(data?.let(Formati::breve), km?.let(Formati::km)).joinToString(", ")
@@ -194,7 +197,11 @@ fun Resources.comeSiCalcola(s: Scadenza, garage: Garage): String {
 
 fun Resources.origine(voce: Voce): String = getString(
     when (voce.origine) {
-        OrigineIntervallo.UTENTE -> R.string.origine_utente
+        OrigineIntervallo.UTENTE -> when (voce.fonte) {
+            Fonte.COSTRUTTORE -> R.string.origine_costruttore
+            Fonte.OFFICINA -> R.string.origine_officina
+            Fonte.IO, null -> R.string.origine_utente
+        }
         OrigineIntervallo.CASA -> R.string.origine_casa
         OrigineIntervallo.GENERICO -> if (Lavoro.di(voce.tipoLavoro)?.legge == true) R.string.origine_legge else R.string.origine_generico
     },

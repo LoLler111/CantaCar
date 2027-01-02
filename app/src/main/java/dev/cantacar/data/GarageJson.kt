@@ -94,6 +94,7 @@ object GarageJson {
         .put("ogniMesi", v.ogniMesi)
         .put("scadenzaFissa", v.scadenzaFissa?.toString())
         .put("origine", v.origine.codice)
+        .put("fonte", v.fonte?.codice)
         .put("attiva", false.takeIf { !v.attiva })
         .put("promemoriaSenzaIntervallo", true.takeIf { v.promemoriaSenzaIntervallo })
         .put("statoIniziale", v.statoIniziale.codice)
@@ -223,6 +224,7 @@ object GarageJson {
                 scadenzaFissa = o.data("scadenzaFissa"),
                 // Nel dubbio il valore è dell'utente: così nessun piano futuro lo sostituisce.
                 origine = o.codice("origine", OrigineIntervallo.entries) ?: OrigineIntervallo.UTENTE,
+                fonte = o.codice("fonte", Fonte.entries),
                 attiva = o.optBoolean("attiva", true),
                 promemoriaSenzaIntervallo = o.optBoolean("promemoriaSenzaIntervallo", false),
                 // Nel dubbio "non lo so": porta a "da verificare", non a una data inventata.

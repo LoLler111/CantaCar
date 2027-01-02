@@ -20,4 +20,12 @@ class CompatibilitaTest {
         assertEquals(1, letto.version)
         assertEquals(Esempi.garage, letto.garage)
     }
+
+    @Test
+    fun leggeLaVersione020() {
+        val letto = GarageJson.decode(file("v0.2.0-garage.json"))
+        assertEquals(0, letto.perdite)
+        assertEquals(Esempi.garage020, letto.garage)
+        assertEquals(letto.garage, GarageJson.decode(GarageJson.encode(letto.garage)).garage)
+    }
 }

@@ -3,6 +3,7 @@ package dev.cantacar.modulo
 import dev.cantacar.calcolo.Lavoro
 import dev.cantacar.calcolo.PianoGenerico
 import dev.cantacar.calcolo.chiave
+import dev.cantacar.data.Fonte
 import dev.cantacar.data.Garage
 import dev.cantacar.data.OrigineIntervallo
 import dev.cantacar.data.StatoIniziale
@@ -12,7 +13,14 @@ import java.time.LocalDate
 enum class CampoVoce { NOME, INTERVALLO, DATA }
 
 /** Ogni quanto fare un lavoro: modifica una voce del piano o ne aggiunge una personale. */
-data class ModuloVoce(val nome: String = "", val ogniKm: String = "", val ogniMesi: String = "", val data: String = "") {
+data class ModuloVoce(
+    val nome: String = "",
+    val ogniKm: String = "",
+    val ogniMesi: String = "",
+    val data: String = "",
+    /** Facoltativa: chi ha indicato l'intervallo. */
+    val fonte: Fonte? = null,
+) {
 
     fun errori(tipoLavoro: String): Map<CampoVoce, Errore> = buildMap {
         if (chiedeNome(tipoLavoro) && nome.isBlank()) put(CampoVoce.NOME, Errore.OBBLIGATORIO)
@@ -36,21 +44,22 @@ data class ModuloVoce(val nome: String = "", val ogniKm: String = "", val ogniMe
             ogniKm = if (chiedeIntervallo(tipo)) numero(ogniKm) else base.ogniKm,
             ogniMesi = if (chiedeIntervallo(tipo)) numero(ogniMesi) else base.ogniMesi,
             scadenzaFissa = if (chiedeData(tipo)) ModuloAuto.data(data) else base.scadenzaFissa,
+            fonte = if (chiedeFonte(tipo)) fonte else base.fonte,
         )
-        // Salvare senza cambiare niente non trasforma un valore generico in uno dell'utente.
+        // Salvare senza cambiare niente non trasforma un valore generico in uno dell'utente; dire chi lo indica sì.
         if (nuova == prima) return garage
         return garage.con(nuova.copy(origine = OrigineIntervallo.UTENTE, updatedAt = adesso))
     }
 
-    fun salva(): List<String> = listOf(nome, ogniKm, ogniMesi, data)
+    fun salva(): List<String> = listOf(nome, ogniKm, ogniMesi, data, fonte?.codice.orEmpty())
 
     companion object {
         private val gomme = setOf(Lavoro.GOMME_INVERNALI.codice, Lavoro.GOMME_ESTIVE.codice)
 
-        fun leggi(s: List<String>) = ModuloVoce(s[0], s[1], s[2], s[3])
+        fun leggi(s: List<String>) = ModuloVoce(s[0], s[1], s[2], s[3], Fonte.entries.firstOrNull { it.codice == s.getOrNull(4) })
 
         fun di(voce: Voce) = ModuloVoce(
-            voce.nome.orEmpty(), voce.ogniKm?.toString().orEmpty(), voce.ogniMesi?.toString().orEmpty(), ModuloAuto.cifre(voce.scadenzaFissa),
+            voce.nome.orEmpty(), voce.ogniKm?.toString().orEmpty(), voce.ogniMesi?.toString().orEmpty(), ModuloAuto.cifre(voce.scadenzaFissa), voce.fonte,
         )
 
         fun chiedeNome(tipoLavoro: String) = tipoLavoro == Lavoro.PERSONALE
@@ -59,6 +68,10 @@ data class ModuloVoce(val nome: String = "", val ogniKm: String = "", val ogniMe
         fun chiedeIntervallo(tipoLavoro: String) = tipoLavoro !in gomme && tipoLavoro != Lavoro.BOMBOLE_METANO.codice
 
         fun chiedeData(tipoLavoro: String) = !chiedeIntervallo(tipoLavoro) || tipoLavoro == Lavoro.PERSONALE
+
+        /** Gli obblighi di legge li decide la legge, i lavori personali l'utente. */
+        fun chiedeFonte(tipoLavoro: String) =
+            chiedeIntervallo(tipoLavoro) && tipoLavoro != Lavoro.PERSONALE && Lavoro.di(tipoLavoro)?.legge != true
 
         private fun numero(testo: String) = testo.toIntOrNull()?.takeIf { it > 0 }
     }
@@ -76,6 +89,7 @@ fun Garage.voceGenerica(voce: Voce, oggi: LocalDate, adesso: Long): Voce? {
         ogniMesi = generica.ogniMesi,
         scadenzaFissa = generica.scadenzaFissa,
         origine = OrigineIntervallo.GENERICO,
+        fonte = null,
         updatedAt = adesso,
     )
 }

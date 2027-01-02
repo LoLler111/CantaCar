@@ -44,6 +44,8 @@ Confermato il 30/12/2026:
 - **OCR con Tesseract** (31/12/2026). La foto del libretto si scatta o **si sceglie dalla galleria**.
 - **Il cambio si legge dal libretto** (pagina 3) e si propone già scelto, sempre da controllare.
 - **Filtri GPL separati** (02/01/2027): fase gassosa ogni 15.000 km, fase liquida ogni 30.000.
+- **«Rivedi gli intervalli»** (02/01/2027): tutti gli intervalli in fila, da confermare o cambiare, con chi lo
+  dice: costruttore, officina o io. Senza obblighi di legge, gomme e lavori personali.
 
 ## Aperto
 
@@ -60,13 +62,15 @@ Auto        id, nome, carburante (benzina | diesel | ibrida | elettrica | altro)
 Lettura     id, autoId, data, km, origine (mano | foto | intervento)
 Componente  id, autoId, tipo (auto | gpl | metano | altro), nome?, dataInizio?, kmInizio?
 Voce        id, autoId, componenteId, tipoLavoro, nome?, ogniKm?, ogniMesi?, scadenzaFissa?,
-            origine (generico | utente | casa), attiva, promemoriaSenzaIntervallo,
+            origine (generico | utente | casa), fonte? (costruttore | officina | io), attiva, promemoriaSenzaIntervallo,
             statoIniziale (mai fatto | non lo so)
 Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, officina?, nota?, foto?
 ```
 
 - Ogni elemento ha anche `updatedAt`: con `eliminati` serve alla sincronizzazione.
 - GPL e metano sono sempre un componente, anche di fabbrica (inizio: immatricolazione, km 0).
+- `fonte` è solo un'etichetta di un valore dell'utente: nel calcolo non conta. `casa` resta per il piano specifico futuro.
+- «Va bene» su un valore generico lo rende dell'utente. Salvare il modulo senza cambiare niente no.
 - "Fatto" non è uno stato: è un intervento.
 - Assicurazione, bollo e simili sono voci con `tipoLavoro` = `personale`, mai unite tra loro.
 - Un impianto tolto lascia le sue voci spente: danno il nome allo storico. Eliminata per sempre un'auto,
