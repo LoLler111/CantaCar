@@ -44,7 +44,9 @@ import dev.cantacar.modulo.Risposta
 import dev.cantacar.modulo.UltimaVolta
 import dev.cantacar.modulo.compila
 import dev.cantacar.ocr.Dato
-import dev.cantacar.ocr.LettoreLibretto
+import dev.cantacar.ocr.DocumentoLibretto
+import dev.cantacar.ocr.Lettore
+import dev.cantacar.ocr.ScattoActivity
 import dev.cantacar.ui.Brand
 import dev.cantacar.ui.CampoData
 import dev.cantacar.ui.CampoNumero
@@ -94,7 +96,7 @@ fun ModuloScreen(
     // Un modulo appena aperto non eredita la lettura di un altro; dopo una rotazione invece continua.
     rememberSaveable { lettore.annulla(); true }
     val lettura by lettore.stato.collectAsState()
-    val fonte = rememberFonteFoto()
+    val fonte = rememberFonteFoto(ScattoActivity.Soggetto.LIBRETTO) { lettore.leggi(it, DocumentoLibretto) }
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     // Uno stato per passo: ogni passo si apre dall'inizio.
@@ -137,7 +139,7 @@ fun ModuloScreen(
     }
 
     LaunchedEffect(lettura) {
-        val letto = lettura as? LettoreLibretto.Stato.Letto ?: return@LaunchedEffect
+        val letto = lettura as? Lettore.Stato.Letto ?: return@LaunchedEffect
         modulo.compila(letto.dati, dal).let { (m, d) ->
             modulo = m
             dal = d
@@ -185,7 +187,7 @@ fun ModuloScreen(
                     },
                 ),
                 onClick = ::avanti,
-                enabled = !salvataggio && lettura !is LettoreLibretto.Stato.Leggo,
+                enabled = !salvataggio && lettura !is Lettore.Stato.Leggo,
             )
         }
     }

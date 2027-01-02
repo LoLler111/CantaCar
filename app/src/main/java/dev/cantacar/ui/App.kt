@@ -78,13 +78,25 @@ private enum class Tipo {
     VOCE,
 }
 
-private data class Pagina(val tipo: Tipo, val autoId: String = "", val arg: String = "", val oggi: Boolean = false) {
-    val chiave get() = "$tipo/$autoId/$arg"
-}
+private data class Pagina(
+    val tipo: Tipo,
+    val autoId: String = "",
+    val arg: String = "",
+    val oggi: Boolean = false,
+    /**
+     * Diversa a ogni apertura. Dopo che Android ha salvato lo stato (fotocamera, altra app) `removeState` non lo cancella
+     * più: con una chiave fissa il modulo dopo ripartirebbe con i dati e l'id di quello prima, e lo sovrascriverebbe.
+     */
+    val chiave: String = Garage.nuovoId(),
+)
 
 private val PercorsoSaver = listSaver<List<Pagina>, String>(
-    save = { pagine -> pagine.flatMap { listOf(it.tipo.name, it.autoId, it.arg, it.oggi.toString()) } },
-    restore = { testi -> testi.chunked(4).map { (tipo, auto, arg, oggi) -> Pagina(Tipo.valueOf(tipo), auto, arg, oggi.toBoolean()) } },
+    save = { pagine -> pagine.flatMap { listOf(it.tipo.name, it.autoId, it.arg, it.oggi.toString(), it.chiave) } },
+    restore = { testi ->
+        // Salvato da una versione con pagine fatte in un altro modo: si riparte dalla casa.
+        testi.chunked(5).map { p -> Tipo.entries.firstOrNull { it.name == p[0] }?.takeIf { p.size == 5 }?.let { Pagina(it, p[1], p[2], p[3].toBoolean(), p[4]) } }
+            .let { pagine -> if (null in pagine) emptyList() else pagine.filterNotNull() }
+    },
 )
 
 /** Le pagine in cui si scrive qualcosa. */
@@ -122,7 +134,8 @@ fun App(
     val impostaAvvisi = rememberImpostaAvvisi()
 
     fun vai(pagina: Pagina) {
-        percorso = percorso + pagina
+        // Un doppio tocco non apre due volte la stessa pagina.
+        if (percorso.lastOrNull()?.copy(chiave = pagina.chiave) != pagina) percorso = percorso + pagina
     }
 
     fun indietro() {

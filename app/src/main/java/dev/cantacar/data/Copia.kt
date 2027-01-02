@@ -11,7 +11,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Il file di copia e di sincronizzazione: uno zip con `cantacar.json`, lo stesso formato dei dati
- * dell'app più `salvataIl`. È uno zip perché più avanti conterrà anche le foto delle fatture.
+ * dell'app più `salvataIl`. Le foto di libretti e fatture non ci sono: si buttano dopo la lettura.
  */
 object Copia {
 

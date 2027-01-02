@@ -74,4 +74,31 @@ class GrigiaTest {
         f.righeOrizzontali()
         assertEquals(4, f.raddoppiata().punti.size)
     }
+
+    @Test
+    fun `i fili di una tabella spariscono e le lettere restano`() {
+        val w = 300
+        val h = 120
+        // Un filo orizzontale e uno verticale di 3 punti, più quattro aste alte 30 come le lettere.
+        fun filo(x: Int, y: Int) = y in 90..92 || x in 20..22
+        fun asta(x: Int, y: Int) = y in 30..59 && x in 60..120 && x % 15 < 4
+        val foto = Grigia(w, h, ByteArray(w * h) { i -> if (filo(i % w, i / w) || asta(i % w, i / w)) 20 else 230.toByte() })
+        val senza = foto.senzaFili()
+        fun scuri(dove: (Int, Int) -> Boolean) = senza.punti.indices.count { dove(it % w, it / w) && (senza.punti[it].toInt() and 0xFF) < 120 }
+        assertEquals(foto.punti.indices.count { asta(it % w, it / w) }, scuri(::asta))
+        // Dopo un incrocio può restare un moncone: è troppo corto per dire che non è una lettera.
+        assertTrue(scuri(::filo) < foto.punti.indices.count { filo(it % w, it / w) } / 6)
+    }
+
+    @Test
+    fun `una foto al buio si riconosce prima di leggerla`() {
+        val caso = java.util.Random(1)
+// Macchie di 5 punti, come restano dopo la pulizia di una foto sgranata.
+        val macchie = BooleanArray(60 * 40) { caso.nextBoolean() }
+        assertTrue(Grigia(300, 200, ByteArray(60_000) { i -> if (macchie[i / 300 / 5 * 60 + i % 300 / 5]) 20 else 230.toByte() }).soloGrana())
+        // Una pagina fitta da bordo a bordo: due aste ogni 20 punti, con poco bianco tra le righe.
+        val pagina = Grigia(300, 200, ByteArray(60_000) { i -> if (i / 300 % 40 < 26 && i % 300 % 20 in listOf(2, 3, 4, 11, 12, 13)) 20 else 230.toByte() })
+        assertTrue(!pagina.soloGrana())
+        assertTrue(!Grigia(1, 1, ByteArray(1)).soloGrana())
+    }
 }

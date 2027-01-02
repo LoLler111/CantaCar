@@ -24,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.cantacar.R
+import dev.cantacar.app
 import dev.cantacar.calcolo.Lavoro
 import dev.cantacar.calcolo.StimaKm
 import dev.cantacar.calcolo.chiave
@@ -59,9 +62,15 @@ import dev.cantacar.data.Voce
 import dev.cantacar.data.contrastoOggi
 import dev.cantacar.modulo.CampoIntervento
 import dev.cantacar.modulo.CampoVoce
+import dev.cantacar.modulo.DallaFattura
 import dev.cantacar.modulo.ModuloIntervento
 import dev.cantacar.modulo.ModuloVoce
+import dev.cantacar.modulo.compila
+import dev.cantacar.ocr.DatoFattura
+import dev.cantacar.ocr.DocumentoFattura
+import dev.cantacar.ocr.Lettore
 import dev.cantacar.ocr.QuadroActivity
+import dev.cantacar.ocr.ScattoActivity
 import dev.cantacar.ui.CampoData
 import dev.cantacar.ui.CampoNumero
 import dev.cantacar.ui.CampoTesto
@@ -77,10 +86,10 @@ import dev.cantacar.ui.TestoErrore
 import dev.cantacar.ui.TitoloSezione
 import dev.cantacar.ui.minuscolo
 import dev.cantacar.ui.nome
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 private val InterventoSaver = listSaver<ModuloIntervento, String>(save = { it.salva() }, restore = { ModuloIntervento.leggi(it) })
 private val VoceSaver = listSaver<ModuloVoce, String>(save = { it.salva() }, restore = { ModuloVoce.leggi(it) })
@@ -144,12 +153,40 @@ fun InterventoScreen(
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val stima = remember(garage, oggi) { StimaKm.di(garage, auto.id) }
+    var dalla by rememberSaveable(stateSaver = DallaFatturaSaver) { mutableStateOf(DallaFattura()) }
+    var conFattura by rememberSaveable { mutableStateOf(false) }
+    val lettore = LocalContext.current.app.fattura
+    // Un modulo appena aperto non eredita la lettura di un altro; dopo una rotazione invece continua.
+    rememberSaveable { lettore.annulla(); true }
+    val lettura by lettore.stato.collectAsState()
+    val fonte = rememberFonteFoto(ScattoActivity.Soggetto.FATTURA, pdf = true) {
+        lettore.leggi(it, DocumentoFattura(DallaFattura.contesto(garage, auto, interventoId, oggi)))
+    }
+    LaunchedEffect(lettura) {
+        val letto = lettura as? Lettore.Stato.Letto ?: return@LaunchedEffect
+        m.compila(letto.dati, lavori, auto.targa, partenza.takeIf { onElimina == null }, dalla).let { (nuovo, d) ->
+            m = nuovo
+            dalla = d
+        }
+        lettore.preso()
+    }
 
     ModuloSemplice(
-        stringResource(if (onElimina == null) R.string.fatto_titolo else R.string.fatto_modifica), auto.nome, m != partenza, onChiudi, elenco,
+        stringResource(if (onElimina == null) R.string.fatto_titolo else R.string.fatto_modifica), auto.nome, m != partenza,
+        {
+            lettore.annulla()
+            onChiudi()
+        },
+        elenco,
     ) {
+        item(key = "fattura") { RiquadroFattura(lettura, dalla, m, lavori, conFattura, fonte, { conFattura = true }, lettore::annulla) }
         item(key = "data") {
-            CampoData(m.data, { m = m.copy(data = it) }, stringResource(R.string.lavori_data), errore = testo(visibili[CampoIntervento.DATA]))
+            CampoData(
+                m.data, { m = m.copy(data = it) }, stringResource(R.string.lavori_data), errore = testo(visibili[CampoIntervento.DATA]),
+                // La data di oggi proposta all'inizio passerebbe per quella della fattura.
+                avviso = avviso(dalla, DatoFattura.DATA, m) ?: stringResource(R.string.fattura_data_oggi)
+                    .takeIf { dalla.fatta && DatoFattura.DATA !in dalla.letti && onElimina == null && m.data.isNotEmpty() && m.data == partenza.data },
+            )
         }
         item(key = "km") {
             // La stima è solo un aiuto: scriverla da soli la farebbe passare per una lettura vera.
@@ -158,7 +195,7 @@ fun InterventoScreen(
                     s.circa(oggi)?.let { stringResource(R.string.km_stima, Formati.km(it)) }
                         ?: stringResource(R.string.km_ultima, Formati.km(s.ultima.km), Formati.ilGiorno(s.ultima.data, oggi))
                 }
-            CampoNumero(m.km, { m = m.copy(km = it) }, stringResource(R.string.lavori_km), aiuto = aiuto)
+            CampoNumero(m.km, { m = m.copy(km = it) }, stringResource(R.string.lavori_km), avviso = avviso(dalla, DatoFattura.KM, m), aiuto = aiuto)
         }
         item { TitoloSezione(stringResource(R.string.fatto_cosa)) }
         testoErroreLavori(visibili[CampoIntervento.LAVORI] != null)
@@ -172,11 +209,13 @@ fun InterventoScreen(
         item(key = "costo") {
             CampoTesto(
                 m.costo, { m = m.copy(costo = it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(12)) },
-                stringResource(R.string.fatto_costo), errore = testo(visibili[CampoIntervento.COSTO]),
+                stringResource(R.string.fatto_costo), errore = testo(visibili[CampoIntervento.COSTO]), avviso = avviso(dalla, DatoFattura.COSTO, m),
                 tastiera = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
             )
         }
-        item(key = "officina") { CampoTesto(m.officina, { m = m.copy(officina = it.take(100)) }, stringResource(R.string.fatto_officina)) }
+        item(key = "officina") {
+            CampoTesto(m.officina, { m = m.copy(officina = it.take(100)) }, stringResource(R.string.fatto_officina), avviso = avviso(dalla, DatoFattura.OFFICINA, m))
+        }
         item(key = "nota") { CampoTesto(m.nota, { m = m.copy(nota = it.take(500)) }, stringResource(R.string.fatto_nota)) }
         item(key = "salva") {
             if (mostraErrori && errori.isNotEmpty()) TestoErrore(stringResource(R.string.modulo_controlla), modifier = Modifier.padding(4.dp))
@@ -197,22 +236,22 @@ fun InterventoScreen(
                         errori.isNotEmpty() -> {
                             mostraErrori = true
                             val primo = when {
-                                CampoIntervento.DATA in errori -> 0
-                                CampoIntervento.LAVORI in errori -> 2
-                                // Data, km, titolo, riga dell'errore, lavori, altro, titolo; poi officina, nota e «Salva».
-                                else -> 6 + lavori.size
+                                CampoIntervento.DATA in errori -> 1
+                                CampoIntervento.LAVORI in errori -> 3
+                                // Fattura, data, km, titolo, riga dell'errore, lavori, altro, titolo; poi officina, nota e «Salva».
+                                else -> 7 + lavori.size
                             }
                             scope.launch { elenco.animateScrollToItem(primo) }
                         }
                         daSegnalare && segnalato != chiaveContrasto -> {
                             segnalato = chiaveContrasto
                             // L'avviso allunga la pagina: con i caratteri grandi finirebbe sotto il bordo.
-                            scope.launch { elenco.animateScrollToItem(9 + lavori.size) }
+                            scope.launch { elenco.animateScrollToItem(10 + lavori.size) }
                         }
                         else -> onSalva(m)
                     }
                 },
-                enabled = !salvataggio,
+                enabled = !salvataggio && lettura !is Lettore.Stato.Leggo,
             )
         }
         if (onElimina != null) {

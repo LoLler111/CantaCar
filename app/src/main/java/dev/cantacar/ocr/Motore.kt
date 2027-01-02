@@ -10,7 +10,7 @@ import java.io.IOException
  * Tesseract, tutto sul telefono. È l'unico punto dell'app che lo conosce. Il testo letto non si salva e
  * non finisce nei log: torna solo come elenco di parole a chi lo ha chiesto.
  */
-internal class Motore(context: Context, progresso: (Int) -> Unit) : AutoCloseable {
+class Motore internal constructor(context: Context, progresso: (Int) -> Unit) : AutoCloseable {
     private val api = TessBaseAPI { progresso(it.percent) }
 
     init {

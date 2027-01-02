@@ -346,7 +346,7 @@ private fun nomeProprio(testo: String): String = testo.trim { !it.isLetterOrDigi
 }.take(40).trim()
 
 /** Uguali a meno di un carattere cambiato, in più o in meno. */
-private fun unErrore(a: String, b: String): Boolean {
+internal fun unErrore(a: String, b: String): Boolean {
     if (kotlin.math.abs(a.length - b.length) > 1) return false
     val inizio = a.zip(b).takeWhile { (x, y) -> x == y }.size
     val fine = minOf(a.reversed().zip(b.reversed()).takeWhile { (x, y) -> x == y }.size, minOf(a.length, b.length) - inizio)
