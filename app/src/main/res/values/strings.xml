@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">CantaCar</string>
+
+    <!-- Azioni -->
+    <string name="azione_indietro">Indietro</string>
+    <string name="azione_chiudi">Chiudi</string>
+    <string name="azione_altro">Altre azioni</string>
+    <string name="azione_avanti">Avanti</string>
+    <string name="azione_salva">Salva</string>
+    <string name="azione_aggiungi_auto">Aggiungi un\'auto</string>
+    <string name="azione_modifica_dati">Modifica i dati</string>
+    <string name="errore_salvataggio">Non riesco a salvare. Controlla lo spazio libero e riprova.</string>
+
+    <!-- Garage -->
+    <string name="benvenuto_titolo">Con CantaCar, il libretto canta!</string>
+    <string name="benvenuto_testo">Aggiungi la tua auto e scopri qual è il prossimo lavoro da fare, e quando. Bastano nome, carburante e km. Tutto resta sul telefono.</string>
+    <string name="garage_prossimo">Prossimo: %1$s, %2$s</string>
+    <string name="garage_da_verificare">Per ora solo lavori da verificare</string>
+    <plurals name="garage_altri">
+        <item quantity="one">Un altro lavoro in scadenza</item>
+        <item quantity="many">Altri %d lavori in scadenza</item>
+        <item quantity="other">Altri %d lavori in scadenza</item>
+    </plurals>
+
+    <!-- Scheda dell'auto -->
+    <string name="auto_letti">letti %s</string>
+    <string name="auto_con_gas">%1$s con %2$s</string>
+    <string name="sezione_in_scadenza">In scadenza</string>
+    <string name="sezione_prossimo">Il prossimo</string>
+    <string name="sezione_piu_avanti">Più avanti</string>
+    <string name="stato_scaduto">Scaduto</string>
+    <string name="etichetta_legge">Legge</string>
+    <string name="auto_senza_date">Per ora non c\'è una scadenza da calcolare: comincia dai lavori da verificare.</string>
+    <plurals name="auto_da_verificare">
+        <item quantity="one">Un lavoro da verificare</item>
+        <item quantity="many">%d lavori da verificare</item>
+        <item quantity="other">%d lavori da verificare</item>
+    </plurals>
+    <string name="avvertenza_piano">Intervalli indicativi: vale il libretto di manutenzione dell\'auto e dell\'impianto.</string>
+
+    <!-- Quando: frasi che valgono per lavori maschili e femminili -->
+    <string name="quando_km_passati">da fare a %1$s, %2$s\u00A0fa</string>
+    <string name="quando_data_passata">da fare entro %s, scadenza passata</string>
+    <string name="quando_data">entro %s</string>
+    <string name="quando_data_tra">entro %1$s, tra %2$d giorni</string>
+    <string name="quando_oggi">entro oggi</string>
+    <string name="quando_domani">entro domani</string>
+    <string name="quando_km">a %1$s, mancano %2$s</string>
+    <string name="quando_km_circa">a %1$s, circa %2$s</string>
+    <string name="quando_km_breve">a %s</string>
+    <string name="quando_km_adesso">a %s, ci siamo</string>
+    <string name="quando_km_forse">a %s: forse ci sei già, controlla i km</string>
+
+    <!-- Da verificare -->
+    <string name="verifica_titolo">Da verificare</string>
+    <string name="verifica_ultima">Ultima volta: %s.</string>
+    <string name="verifica_non_so">Ultima volta sconosciuta. Fai controllare: di solito ogni %s.</string>
+    <string name="verifica_non_so_legge">Ultima volta sconosciuta. Guarda nei documenti dell\'auto: è un obbligo di legge, ogni %s.</string>
+    <string name="verifica_chiedi">Chiedi in officina l\'intervallo per il tuo motore.</string>
+    <string name="verifica_chiedi_distribuzione">Chiedi in officina l\'intervallo per il tuo motore: qui un numero sbagliato può romperlo.</string>
+    <string name="verifica_cartellino">Copia la scadenza dal cartellino delle bombole. È un obbligo di legge.</string>
+    <string name="verifica_manca_data">Manca la data dell\'ultima volta: senza, la scadenza non si può calcolare.</string>
+    <string name="verifica_manca_km">Mancano i km dell\'ultima volta: senza, la scadenza non si può calcolare.</string>
+    <string name="verifica_mancano_km">Mancano i km attuali dell\'auto.</string>
+    <string name="intervallo_o">%1$s o %2$s</string>
+    <plurals name="mesi">
+        <item quantity="one">%d mese</item>
+        <item quantity="many">%d mesi</item>
+        <item quantity="other">%d mesi</item>
+    </plurals>
+
+    <!-- Modulo dell'auto -->
+    <string name="modulo_nuova">Nuova auto</string>
+    <string name="modulo_uso">Uso e impianti</string>
+    <string name="modulo_lavori">Ultimi lavori</string>
+    <string name="modulo_passo">Passo %1$d di %2$d</string>
+    <string name="modulo_crea_piano">Crea il piano</string>
+    <string name="modulo_controlla">Controlla i campi segnati qui sopra.</string>
+    <string name="modulo_annulla_titolo">Uscire senza salvare?</string>
+    <string name="modulo_annulla_testo">Quello che hai scritto andrà perso.</string>
+    <string name="modulo_annulla_si">Esci</string>
+    <string name="modulo_annulla_no">Continua a scrivere</string>
+    <string name="modulo_codici">Se hai il libretto a portata di mano, le lettere tra parentesi dicono dove guardare. Questi dati si possono aggiungere anche dopo.</string>
+    <string name="modulo_dal_libretto">Dal libretto, se vuoi</string>
+
+    <!-- Scansione del libretto -->
+    <string name="scansione_titolo">Hai il libretto?</string>
+    <string name="scansione_testo">Fotografalo, o scegli una foto che hai già: l\'app compila la scheda. La lettura avviene solo sul telefono, la foto non viene salvata e nome e indirizzo si ignorano.</string>
+    <string name="scansione_fotocamera">Fotocamera</string>
+    <string name="scansione_galleria">Galleria</string>
+    <string name="scansione_altra_foto">Altra foto</string>
+    <string name="scansione_leggo">Leggo il libretto…</string>
+    <string name="scansione_riprovo">Riprovo girando la foto…</string>
+    <string name="scansione_fatta">Libretto letto</string>
+    <string name="scansione_controlla">Confronta i dati con il libretto, soprattutto quelli con il bordo giallo.</string>
+    <string name="scansione_mancano">Non ho trovato: %s. Scrivili tu o prova con un\'altra foto.</string>
+    <string name="scansione_poco_leggibile">In questa foto non riesco a leggere i codici del libretto. Appoggialo in piano con buona luce e riempi lo schermo con la pagina.</string>
+    <string name="scansione_non_aperta">Non riesco ad aprire questa foto: provane un\'altra.</string>
+    <string name="scansione_nessuna_galleria">Non trovo un\'app per scegliere le foto</string>
+    <string name="scansione_dubbio">Letto con qualche dubbio: controllalo.</string>
+    <string name="scansione_diverso">Sul libretto leggo %s.</string>
+    <string name="scatto_aiuto">Libretto in piano, ben illuminato. Riempi lo schermo con la pagina dei codici (A), (B), (D.1).</string>
+    <string name="scatto_scatta">Scatta la foto</string>
+    <string name="scatto_errore">Fotocamera non disponibile: prova con una foto della galleria.</string>
+    <string name="scatto_non_riuscito">Foto non riuscita: riprova.</string>
+    <string name="scatto_torcia_accendi">Accendi la torcia</string>
+    <string name="scatto_torcia_spegni">Spegni la torcia</string>
+    <string name="scatto_permesso_titolo">Serve la fotocamera</string>
+    <string name="scatto_permesso_testo">CantaCar la usa solo per fotografare il libretto e leggerlo sul telefono. In alternativa scegli una foto dalla galleria o scrivi i dati a mano.</string>
+    <string name="scatto_permesso_consenti">Consenti</string>
+    <string name="scatto_permesso_impostazioni">Apri le impostazioni</string>
+
+    <string name="campo_nome">Nome</string>
+    <string name="campo_nome_aiuto">Come la chiami, per esempio Panda</string>
+    <string name="campo_carburante">Carburante</string>
+    <string name="campo_carburante_aiuto">GPL e metano si aggiungono al passo dopo.</string>
+    <string name="campo_km">Km attuali</string>
+    <string name="campo_immatricolazione">Prima immatricolazione (B)</string>
+    <string name="campo_marca">Marca (D.1)</string>
+    <string name="campo_modello">Modello (D.3)</string>
+    <string name="campo_targa">Targa (A)</string>
+    <string name="campo_targa_avviso">Non è nel formato italiano di oggi: va bene se è vecchia o straniera.</string>
+    <string name="campo_telaio">Telaio (E)</string>
+    <string name="campo_telaio_avviso">Di solito ha 17 caratteri, senza I, O e Q. Qui sono %d: controlla.</string>
+    <string name="campo_cilindrata">Cilindrata (P.1)</string>
+    <string name="campo_potenza">kW (P.2)</string>
+    <string name="campo_motore">Codice motore (P.5)</string>
+    <string name="campo_km_annui">Km all\'anno, più o meno</string>
+    <string name="campo_km_annui_aiuto">Serve a stimare quando arriverà il prossimo lavoro.</string>
+    <string name="campo_cambio">Cambio</string>
+    <string name="campo_data_formato">giorno, mese e anno</string>
+
+    <string name="carburante_benzina">Benzina</string>
+    <string name="carburante_diesel">Diesel</string>
+    <string name="carburante_ibrida">Ibrida</string>
+    <string name="carburante_elettrica">Elettrica</string>
+    <string name="carburante_altro">Altro</string>
+    <string name="cambio_manuale">Manuale</string>
+    <string name="cambio_automatico">Automatico</string>
+
+    <string name="gas_domanda">Hai un impianto GPL o metano?</string>
+    <string name="gas_aiuto">Rispondi anche se il libretto dice solo benzina: un impianto montato dopo può non comparire.</string>
+    <string name="gas_no">No</string>
+    <string name="gas_gpl">GPL</string>
+    <string name="gas_metano">Metano</string>
+    <string name="gas_quando">Quando è stato montato?</string>
+    <string name="gas_fabbrica">Di fabbrica</string>
+    <string name="gas_dopo">Dopo</string>
+    <string name="gas_data">Data del collaudo</string>
+    <string name="gas_km">Km al montaggio</string>
+    <string name="gas_spiega">I lavori dell\'impianto si contano da qui, non dall\'età dell\'auto. Se non ricordi qualcosa, lascialo vuoto.</string>
+    <string name="gas_bombole">Scadenza delle bombole</string>
+    <string name="gas_bombole_aiuto">È sul cartellino vicino al bocchettone o nei documenti dell\'impianto.</string>
+    <string name="gomme_domanda">Fai il cambio gomme invernali?</string>
+    <string name="gomme_aiuto">Se sì, l\'app ti ricorda le invernali entro il 15 novembre e le estive entro il 15 maggio.</string>
+    <string name="risposta_si">Sì</string>
+    <string name="risposta_no">No</string>
+
+    <string name="lavori_spiega">Quando li hai fatti l\'ultima volta? Se non lo sai va bene così: l\'app non inventa date. Puoi saltare tutto e completare più avanti.</string>
+    <string name="lavori_fatto">Fatto</string>
+    <string name="lavori_mai">Mai fatto</string>
+    <string name="lavori_non_so">Non lo so</string>
+    <string name="lavori_data">Data</string>
+    <string name="lavori_km">Km</string>
+    <string name="lavori_come_prima">Come %1$s: %2$s</string>
+
+    <string name="errore_obbligatorio">Serve per creare l\'auto</string>
+    <string name="errore_scegli">Scegli una risposta</string>
+    <string name="errore_data_non_valida">Data incompleta o inesistente: scrivi per esempio 14/05/2019</string>
+    <string name="errore_data_futura">Questa data deve ancora arrivare</string>
+    <string name="errore_prima_immatricolazione">È prima dell\'immatricolazione dell\'auto</string>
+    <string name="errore_piu_km">Sono più dei km attuali</string>
+    <string name="errore_data_o_km">Scrivi la data, i km o tutti e due</string>
+
+    <!-- Lavori -->
+    <string name="lavoro_olio_motore">Olio e filtro olio</string>
+    <string name="lavoro_filtro_aria">Filtro aria</string>
+    <string name="lavoro_distribuzione">Distribuzione (cinghia o catena)</string>
+    <string name="lavoro_liquido_raffreddamento">Liquido di raffreddamento</string>
+    <string name="lavoro_candele">Candele</string>
+    <string name="lavoro_filtro_gasolio">Filtro gasolio</string>
+    <string name="lavoro_filtro_abitacolo">Filtro abitacolo</string>
+    <string name="lavoro_liquido_freni">Liquido freni</string>
+    <string name="lavoro_pastiglie_gomme">Controllo pastiglie e gomme</string>
+    <string name="lavoro_olio_cambio">Olio del cambio</string>
+    <string name="lavoro_revisione">Revisione</string>
+    <string name="lavoro_serbatoio_gpl">Serbatoio GPL</string>
+    <string name="lavoro_bombole_metano">Bombole del metano</string>
+    <string name="lavoro_filtri_gpl">Filtro GPL fase gassosa</string>
+    <string name="lavoro_filtro_gpl_liquido">Filtro GPL fase liquida</string>
+    <string name="lavoro_valvole_gpl">Controllo valvole</string>
+    <string name="lavoro_riduttore_gpl">Controllo riduttore GPL</string>
+    <string name="lavoro_gomme_invernali">Gomme invernali</string>
+    <string name="lavoro_gomme_estive">Gomme estive</string>
+    <string name="lavoro_senza_nome">Altro lavoro</string>
+    <!-- Aggiornamenti -->
+    <string name="aggiornamento_titolo">Nuova versione %s</string>
+    <string name="aggiornamento_tocca">Tocca per scaricarla dal browser (%s)</string>
+    <string name="aggiornamento_tocca_senza_peso">Tocca per scaricarla dal browser</string>
+    <string name="aggiornamento_nessun_browser">Non trovo un browser per scaricarla</string>
+
+    <!-- Azioni della fase 4 -->
+    <string name="azione_annulla">Annulla</string>
+    <string name="azione_aggiorna">Aggiorna</string>
+    <string name="azione_fatto">Fatto</string>
+    <string name="azione_segna_fatto">Segna un lavoro fatto</string>
+    <string name="azione_modifica">Modifica</string>
+    <string name="azione_elimina">Elimina</string>
+    <string name="azione_archivia">Metti in archivio</string>
+    <string name="azione_aggiungi_lavoro">Aggiungi un lavoro</string>
+    <string name="azione_archivio">Archivio e cestino</string>
+
+    <!-- Aggiorna i km -->
+    <string name="km_titolo">Quanti km ha adesso?</string>
+    <string name="km_ultima">Ultima lettura: %1$s, %2$s.</string>
+    <string name="km_stima">Oggi dovrebbero essere circa %s.</string>
+    <string name="km_contrasto">%1$s l\'auto aveva già %2$s. Se il numero nuovo è giusto, salvalo lo stesso.</string>
+    <string name="km_contrasto_intervento">Quel numero viene da un lavoro nello storico: se è sbagliato, correggilo lì.</string>
+    <string name="km_salva_stesso">Salva lo stesso</string>
+    <string name="km_elimina_lettura">Elimina la lettura sbagliata</string>
+
+    <!-- Lavoro fatto -->
+    <string name="fatto_titolo">Lavoro fatto</string>
+    <string name="fatto_modifica">Modifica il lavoro</string>
+    <string name="fatto_cosa">Cosa hai fatto?</string>
+    <string name="fatto_altro">Altro, per esempio due gomme anteriori</string>
+    <string name="fatto_se_vuoi">Se vuoi</string>
+    <string name="fatto_costo">Costo in euro</string>
+    <string name="fatto_officina">Officina</string>
+    <string name="fatto_nota">Nota</string>
+    <string name="fatto_contrasto">%1$s l\'auto aveva %2$s: i km non tornano. Se è giusto così, premi ancora «Salva».</string>
+    <string name="fatto_servono_km">Senza i km non posso dirti la prossima volta per: %s. Scrivili, oppure premi ancora «Salva».</string>
+    <string name="fatto_salvato">Lavoro segnato</string>
+    <string name="fatto_eliminato">Lavoro eliminato</string>
+
+    <!-- Un lavoro da vicino -->
+    <string name="lavoro_prossima">Prossima volta</string>
+    <string name="lavoro_mancano">Mancano %s</string>
+    <string name="lavoro_passati">Superati di %s</string>
+    <string name="lavoro_stima">%1$s: circa %2$s.</string>
+    <string name="lavoro_stima_media">%1$s: circa %2$s, con i tuoi %3$d km al giorno.</string>
+    <string name="lavoro_oppure_km">Oppure a %s, se ci arrivi prima.</string>
+    <string name="lavoro_oppure_data">Oppure entro %s, se arriva prima.</string>
+    <string name="lavoro_scaduto_da">Scadenza passata.</string>
+    <plurals name="lavoro_tra_giorni">
+        <item quantity="one">Manca %d giorno.</item>
+        <item quantity="many">Mancano %d giorni.</item>
+        <item quantity="other">Mancano %d giorni.</item>
+    </plurals>
+    <string name="lavoro_scade_oggi">Scade oggi.</string>
+    <string name="lavoro_calcolo">Come si calcola</string>
+    <string name="calcolo_ultima">Ultima volta: %1$s. Poi ogni %2$s.</string>
+    <string name="calcolo_mai_auto">Mai fatto: si conta dall\'inizio dell\'auto, ogni %s.</string>
+    <string name="calcolo_mai_impianto">Mai fatto: si conta dal montaggio dell\'impianto, ogni %s.</string>
+    <string name="calcolo_mai_impianto_da">Mai fatto: si conta dal montaggio dell\'impianto (%1$s), ogni %2$s.</string>
+    <string name="calcolo_prima_revisione">La prima è 4 anni dopo l\'immatricolazione, poi ogni %s. Vale fino alla fine del mese.</string>
+    <string name="calcolo_revisione">Ultima volta: %1$s. Poi ogni %2$s, fino alla fine del mese.</string>
+    <string name="calcolo_serbatoio">Ogni %s, dal collaudo o dall\'immatricolazione se l\'impianto è di fabbrica.</string>
+    <string name="calcolo_data">È la data che hai scritto tu.</string>
+    <string name="calcolo_data_ripete">Si ripete sempre nello stesso giorno, ogni %s.</string>
+    <string name="lavoro_ogni">Ogni %s</string>
+    <string name="lavoro_nessun_intervallo">Nessun intervallo</string>
+    <string name="lavoro_nessuna_data">Nessuna scadenza</string>
+    <string name="origine_generico">Valore generico, indicativo</string>
+    <string name="origine_legge">Obbligo di legge</string>
+    <string name="origine_utente">Scritto da te</string>
+    <string name="origine_casa">Piano della casa</string>
+    <string name="lavoro_torna_generico">Torna al valore generico</string>
+    <string name="lavoro_segui">Segui questo lavoro</string>
+    <string name="lavoro_segui_no">Non lo vedi più nella scheda. Lo storico resta.</string>
+    <string name="lavoro_mai_fatto">Non è mai stato fatto</string>
+    <string name="lavoro_mai_salvato">Si conta dall\'inizio</string>
+    <string name="lavoro_precedenti">Volte precedenti</string>
+    <string name="lavoro_elimina">Elimina questo lavoro</string>
+    <string name="lavoro_eliminato">Lavoro tolto dal piano</string>
+
+    <!-- Intervallo e lavori personali -->
+    <string name="voce_nuova">Nuovo lavoro</string>
+    <string name="voce_aggiunta">Lavoro aggiunto</string>
+    <string name="voce_cosa">Cosa vuoi ricordare?</string>
+    <string name="voce_assicurazione">Assicurazione</string>
+    <string name="voce_bollo">Bollo</string>
+    <string name="voce_altro">Altro</string>
+    <string name="voce_nome">Nome del lavoro</string>
+    <string name="voce_ogni_km">Ogni quanti km</string>
+    <string name="voce_ogni_mesi">Ogni quanti mesi</string>
+    <string name="voce_data">Prossima scadenza</string>
+    <string name="voce_data_aiuto">Se c\'è una data fissa. Con i mesi si ripete sempre in quel giorno.</string>
+    <string name="voce_data_gomme">Si ripete ogni anno in questo giorno.</string>
+    <string name="voce_spiega">Bastano i km o i mesi. Con tutti e due vale quello che arriva prima.</string>
+    <string name="voce_spiega_officina">Scrivi il numero che trovi nel libretto di manutenzione o che ti dà l\'officina per il tuo motore.</string>
+
+    <!-- Storico -->
+    <string name="storico_titolo">Storico</string>
+    <string name="storico_vuoto">Qui trovi i lavori segnati con «Fatto», con il totale speso ogni anno.</string>
+    <string name="storico_senza_data">Senza data</string>
+    <string name="storico_montaggio_gpl">Montaggio impianto GPL</string>
+    <string name="storico_montaggio_metano">Montaggio impianto metano</string>
+    <string name="storico_montaggio_altro">Montaggio</string>
+
+    <!-- Lavori non seguiti -->
+    <string name="non_seguiti_titolo">Lavori che non segui</string>
+    <string name="non_seguiti_testo">Riaccendi quelli che vuoi rivedere nella scheda.</string>
+
+    <!-- Archivio e cestino -->
+    <string name="archivio_sezione">In archivio</string>
+    <string name="archivio_testo">Lo storico resta, le scadenze non si seguono più.</string>
+    <string name="cestino_sezione">Cestino</string>
+    <string name="cestino_testo">Dopo 30 giorni le auto si eliminano per sempre.</string>
+    <string name="archivio_vuoto">Non c\'è niente in archivio né nel cestino.</string>
+    <string name="archivio_rimetti">Rimetti nel garage</string>
+    <string name="cestino_ripristina">Ripristina</string>
+    <string name="cestino_per_sempre">Elimina per sempre</string>
+    <string name="cestino_domanda">Eliminare %s per sempre?</string>
+    <string name="cestino_domanda_testo">Si perdono anche km, scadenze e storico. Non si può annullare.</string>
+    <plurals name="cestino_giorni">
+        <item quantity="one">Ancora %d giorno</item>
+        <item quantity="many">Ancora %d giorni</item>
+        <item quantity="other">Ancora %d giorni</item>
+    </plurals>
+    <string name="auto_archiviata">%s è in archivio</string>
+    <string name="auto_cestinata">%s è nel cestino</string>
+
+    <string name="verifica_so_ora">Lo so ora</string>
+    <string name="verifica_fatto_oggi">Fatto oggi</string>
+    <string name="verifica_scrivi_intervallo">Scrivi l\'intervallo</string>
+    <string name="verifica_scrivi_scadenza">Scrivi la scadenza</string>
+    <string name="verifica_nuova_data">La scadenza è stata rispettata: scrivi quella nuova, o smetti di seguire questo lavoro.</string>
+
+    <string name="errore_un_lavoro">Scegli almeno un lavoro o scrivi cosa hai fatto</string>
+    <string name="errore_costo">Scrivi solo l\'importo, per esempio 145,00</string>
+    <string name="errore_intervallo">Scrivi ogni quanti km, ogni quanti mesi o la data</string>
+    <!-- Impostazioni: copia, ripristino, sincronizzazione -->
+    <string name="impostazioni">Impostazioni</string>
+    <string name="dati_sezione">I tuoi dati</string>
+    <string name="benvenuto_ripristina">Hai una copia? Ripristinala</string>
+    <string name="copia_salva">Salva una copia</string>
+    <string name="copia_dove">Un file dove vuoi tu</string>
+    <string name="copia_mai">Non hai ancora una copia dei tuoi dati</string>
+    <string name="copia_a_posto">È già tutto salvato</string>
+    <plurals name="copia_modifiche">
+        <item quantity="one">%d modifica non salvata</item>
+        <item quantity="many">%d modifiche non salvate</item>
+        <item quantity="other">%d modifiche non salvate</item>
+    </plurals>
+    <string name="copia_nome_file" translatable="false">CantaCar-%s.zip</string>
+    <string name="copia_salvata">Copia salvata</string>
+    <string name="copia_nessun_selettore">Non trovo l\'app per scegliere i file: controlla che «File» sia attiva</string>
+    <string name="copia_non_salvata">Copia non riuscita. Prova a salvarla in un\'altra posizione.</string>
+    <string name="copia_ripristina">Ripristina una copia</string>
+    <string name="copia_ripristina_sotto">Da un file .zip di CantaCar</string>
+    <string name="copia_non_valida">Questo file non è una copia di CantaCar</string>
+    <string name="copia_vuota">In questa copia non ci sono auto</string>
+    <string name="ripristino_titolo">Ripristinare la copia?</string>
+    <string name="ripristino_contiene">Contiene: %s.</string>
+    <string name="ripristino_contiene_del">Data: %1$s. Contiene: %2$s.</string>
+    <string name="ripristino_scelta">«Aggiungi» riporta le auto che mancano e completa quelle che hai già. «Sostituisci tutto» elimina ciò che c\'è ora sul telefono e lascia solo la copia.</string>
+    <string name="ripristino_sync">La sincronizzazione è attiva: vale anche per gli altri telefoni.</string>
+    <string name="ripristino_piu_nuova">È stata salvata da una versione più recente di CantaCar: qualcosa potrebbe mancare.</string>
+    <string name="ripristino_perdite">Una parte del file non si legge: qualcosa potrebbe mancare.</string>
+    <string name="ripristino_aggiungi">Aggiungi</string>
+    <string name="ripristino_sostituisci">Sostituisci tutto</string>
+    <string name="ripristino_conferma">Ripristina</string>
+    <string name="ripristino_fatto">Copia ripristinata</string>
+    <string name="ripristino_niente">C\'era già tutto</string>
+
+    <string name="sync_titolo">Sincronizza</string>
+    <string name="sync_spenta">Con un file, anche su Drive</string>
+    <string name="sync_titolo_spenta">Copia automatica e sincronizzazione</string>
+    <string name="sync_spiega">Scegli un file nel tuo spazio di archiviazione, per esempio Google Drive: CantaCar ci salva i dati a ogni modifica, così hai sempre una copia. Per averli anche su un altro telefono, lì scegli lo stesso file con «Usa un file esistente».</string>
+    <string name="sync_nota">Le modifiche arrivano sull\'altro telefono dopo che l\'app di archiviazione le ha caricate. I dati restano sempre anche su questo telefono.</string>
+    <string name="sync_crea">Crea un nuovo file</string>
+    <string name="sync_usa">Usa un file esistente</string>
+    <string name="sync_nome_file" translatable="false">CantaCar-sincronizzazione.zip</string>
+    <string name="sync_titolo_attiva">Sincronizzazione attiva</string>
+    <string name="sync_file">File: %s</string>
+    <string name="sync_ultima">Ultima volta: %s</string>
+    <string name="sync_mai">Non ancora riuscita</string>
+    <string name="sync_adesso">adesso</string>
+    <plurals name="sync_minuti">
+        <item quantity="one">%d minuto fa</item>
+        <item quantity="many">%d minuti fa</item>
+        <item quantity="other">%d minuti fa</item>
+    </plurals>
+    <plurals name="sync_ore">
+        <item quantity="one">%d ora fa</item>
+        <item quantity="many">%d ore fa</item>
+        <item quantity="other">%d ore fa</item>
+    </plurals>
+    <string name="sync_in_corso">Sincronizzazione in corso…</string>
+    <string name="sync_ora">Sincronizza ora</string>
+    <string name="sync_disattiva">Disattiva</string>
+    <string name="sync_attivata">Sincronizzazione attivata</string>
+    <string name="sync_disattivata">Sincronizzazione disattivata: i dati restano su questo telefono</string>
+    <string name="sync_fatta">Sincronizzato</string>
+    <string name="sync_non_raggiungibile">Il file non è raggiungibile: riprovo più tardi. Se continua, disattiva e scegli di nuovo il file.</string>
+    <string name="sync_non_valido">Questo file non è un file di CantaCar</string>
+    <string name="sync_app_vecchia">Il file è di una versione più recente: aggiorna CantaCar per continuare</string>
+    <string name="sync_senza_permesso">Non si può usare questo file: scegline uno in un\'altra posizione</string>
+    <string name="sync_ferma">Sincronizzazione ferma</string>
+    <string name="sync_ferma_sotto">Le ultime modifiche sono solo su questo telefono. Tocca per vedere.</string>
+
+    <string name="info_sezione">Informazioni</string>
+    <string name="info_versione">CantaCar %s</string>
+
+    <!-- Avvisi -->
+    <string name="auto_letti_stima">%1$s, oggi circa %2$s</string>
+    <string name="avvisi_sezione">Avvisi</string>
+    <string name="avvisi_scadenze">Scadenze</string>
+    <string name="avvisi_scadenze_sotto">Quando un lavoro si avvicina e quando scade</string>
+    <string name="avvisi_km">Promemoria km</string>
+    <string name="avvisi_km_sotto">Una volta al mese, se non li hai aggiornati</string>
+    <string name="avvisi_proposta">Vuoi gli avvisi?</string>
+    <string name="avvisi_proposta_sotto">Quando un lavoro si avvicina e quando scade</string>
+    <string name="avvisi_attiva">Attiva</string>
+    <string name="avvisi_negati">Avvisi bloccati da Android. Puoi sbloccarli dalle Impostazioni di CantaCar.</string>
+    <string name="avvisi_bloccati">Avvisi bloccati da Android</string>
+    <string name="avvisi_bloccati_sotto">Tocca per sbloccarli nelle impostazioni del telefono</string>
+    <string name="avviso_uno">%1$s: %2$s</string>
+    <string name="avviso_molti">%1$s: %2$d lavori</string>
+    <string name="avviso_riga">%1$s: %2$s</string>
+    <string name="avviso_legge">%s (obbligo di legge)</string>
+    <string name="avviso_km">%s: quanti km ha adesso?</string>
+    <plurals name="avviso_altri">
+        <item quantity="one">e un altro lavoro</item>
+        <item quantity="many">e altri %d lavori</item>
+        <item quantity="other">e altri %d lavori</item>
+    </plurals>
+</resources>

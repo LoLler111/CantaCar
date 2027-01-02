@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona degli avvisi: la sagoma piena dell'auto, perché a 24dp i contorni dell'icona sparirebbero. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group
+        android:scaleX="0.145"
+        android:scaleY="0.145"
+        android:translateX="-40.8"
+        android:translateY="-21.5">
+        <path android:fillType="evenOdd" android:fillColor="#FFFFFFFF" android:pathData="M375,672A60,60 0 0,1 315,612V490Q315,455 330,425L392,296Q420,240 484,240H640Q692,240 724,282L796,376L878,396Q937,412 937,474V612A60,60 0 0,1 877,672ZM408,392L456,308Q466,292 486,292H548V392ZM584,392V292H632Q656,292 670,310L732,392Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M359,672a78,78 0 1,0 156,0a78,78 0 1,0 -156,0Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M737,672a78,78 0 1,0 156,0a78,78 0 1,0 -156,0Z" />
+    </group>
+</vector>

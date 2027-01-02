@@ -1,0 +1,135 @@
+# Nuova versione su GitHub Releases, senza il PC, come in CantaCard: firma l'APK con la chiave vera
+# presa dai segreti del repo e crea la release `v<versionName>` con `CantaCar-<versionName>.apk`. Da
+# quel momento l'app di chi ce l'ha mostra «Nuova versione». Si avvia a mano ("Run workflow") dal
+# branch principale. Guida: docs/RILASCIO.md.
+#
+# Segreti (Settings → Secrets and variables → Actions), messi solo dall'utente:
+#   CANTACAR_KEYSTORE_BASE64  il file cantacar-release.jks in base64
+#   CANTACAR_STORE_PASSWORD   la sua password (vale anche per la chiave, alias "cantacar")
+# Note della release, in italiano: .github/release-notes/v<versionName>.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Anteprima (pre-release): l''app la propone lo stesso'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Solo dal branch principale
+        if: github.ref_name != github.event.repository.default_branch
+        run: |
+          echo "::error::La release parte solo da ${{ github.event.repository.default_branch }}"
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      - name: Versione e note
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -nE 's/^\s*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
+          [ -n "$version" ] || { echo "::error::versionName non trovato"; exit 1; }
+          notes=".github/release-notes/v$version.md"
+          [ -s "$notes" ] || { echo "::error::Mancano le note: $notes"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" >/dev/null 2>&1; then
+            echo "::error::Il tag v$version esiste già: alzare versionCode e versionName"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "NOTES=$notes" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+
+      # Prima dei segreti: se un test fallisce la chiave non si tocca nemmeno.
+      - name: Test
+        run: ./gradlew testDebugUnitTest lintRelease --stacktrace
+
+      - name: Chiave di firma (dai segreti)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CANTACAR_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.CANTACAR_STORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::Mancano i segreti CANTACAR_KEYSTORE_BASE64 o CANTACAR_STORE_PASSWORD"; exit 1
+          fi
+          keys="$RUNNER_TEMP/cantacar-keys"
+          mkdir -p "$keys" && chmod 700 "$keys"
+          # Tollera spazi, a capo e le righe -----BEGIN/END----- di certutil.
+          if ! printf '%s\n' "$KEYSTORE_BASE64" | sed '/^-----/d' | tr -d '[:space:]' | base64 -d > "$keys/cantacar-release.jks" 2>/dev/null; then
+            echo "::error::CANTACAR_KEYSTORE_BASE64 non è base64 valido: rifare la conversione del file .jks"; exit 1
+          fi
+          {
+            echo "storeFile=cantacar-release.jks"
+            printf 'storePassword=%s\n' "$STORE_PASSWORD"
+            echo "keyAlias=cantacar"
+            printf 'keyPassword=%s\n' "$STORE_PASSWORD"
+          } > "$keys/keystore.properties"
+          echo "CANTACAR_SIGNING=$keys/keystore.properties" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: ./gradlew assembleRelease --stacktrace
+
+      # Android aggiorna un'app solo se la firma è la stessa: con un'altra chiave chi ce l'ha resterebbe
+      # bloccato alla versione vecchia. Quindi niente chiave di debug, e uguale alla release precedente.
+      - name: Controlla la firma
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          impronta() { "$apksigner" verify --print-certs "$1" | sed -nE 's/^.*certificate SHA-256 digest: ([0-9a-f]{64})$/\1/p' | sort -u; }
+          apk=app/build/outputs/apk/release/app-release.apk
+          if "$apksigner" verify --print-certs "$apk" | grep -q "CN=Android Debug"; then
+            echo "::error::L'APK è firmato con la chiave di debug"; exit 1
+          fi
+          firma="$(impronta "$apk")"
+          [ -n "$firma" ] || { echo "::error::Firma dell'APK non leggibile"; exit 1; }
+          prima="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '[.[] | select(.draft | not)][0].tag_name // empty')"
+          if [ -n "$prima" ]; then
+            gh release download "$prima" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --output "$RUNNER_TEMP/prima.apk"
+            [ "$(impronta "$RUNNER_TEMP/prima.apk")" = "$firma" ] \
+              || { echo "::error::La firma è diversa da quella di $prima: chi ha l'app non potrebbe aggiornarla"; exit 1; }
+          fi
+          cp "$apk" "$RUNNER_TEMP/CantaCar-$VERSION.apk"
+          echo "FIRMA=$firma" >> "$GITHUB_ENV"
+          echo "CantaCar-$VERSION.apk: $(stat -c %s "$apk") byte, firma $firma" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Cancella la chiave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/cantacar-keys"
+
+      - name: Crea la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          apk="$RUNNER_TEMP/CantaCar-$VERSION.apk"
+          {
+            cat "$NOTES"
+            echo
+            echo "### Verifica"
+            echo "- SHA-256 dell'APK: \`$(sha256sum "$apk" | cut -d' ' -f1)\`"
+            echo "- Certificato di firma (SHA-256): \`$FIRMA\`"
+          } > "$RUNNER_TEMP/notes.md"
+          flag=""
+          [ "$PRERELEASE" = "true" ] && flag="--prerelease"
+          gh release create "v$VERSION" "$apk" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "CantaCar $VERSION" --notes-file "$RUNNER_TEMP/notes.md" $flag
+          echo "Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
