@@ -124,3 +124,20 @@
   negato e concesso, telefono girato, caratteri grandi, salvataggio. Corretto il foglio dei km, che restava invisibile se
   il telefono girava durante la lettura.
 - Promemoria km ogni 2 settimane, 1 mese o 3 mesi. 245 test, APK 9,2 MB.
+
+## 0.4.0
+
+- Lettura della fattura in «Lavoro fatto»: fotocamera, galleria o PDF (`PdfRenderer` di Android, prime 4 pagine). Compila data,
+  km, totale e officina e segna i lavori riconosciuti. Nessuna libreria né permesso nuovo; la foto si butta dopo la lettura.
+- Il lettore del libretto è diventato generico (`Lettore`, `Documento`).
+- Misure su fatture inventate, fotografate storte e in ombra, con tutta la catena dell'app e Tesseract sul PC. 60 stampate
+  in quattro formati, di cui 40 generate dopo la prima messa a punto e usate per gli ultimi ritocchi: lavori 151 su 151 e nessuno di troppo, totale 60, data 60,
+  officina 59, km 58; nessun errore dato per sicuro. 18 compilate a mano (con caratteri calligrafici, più ordinati di una scrittura vera):
+  officina 18, lavori 37 su 54, totale 8, data 6, km 3. Mai provata con una fattura vera.
+- Senza togliere i fili delle tabelle i lavori letti erano 48 su 55.
+- Foto al buio, piena di grana: Tesseract ci passava minuti, anche con il libretto. Ora si rifiuta subito o dopo un minuto.
+- Provata sull'emulatore (Android 9): PDF, galleria, fotocamera, foto storta, telefono girato durante la lettura, annullamento,
+  foto che non è una fattura, seconda foto che completa la prima, caratteri grandi, salvataggio. 272 test, APK 9,3 MB.
+- **Corretto un difetto delle versioni precedenti**: se durante «Lavoro fatto» o «Nuova auto» si apriva la fotocamera o un'altra
+  app, il modulo successivo ripartiva con i dati e l'id di quello prima, e salvandolo lo sovrascriveva. Ora ogni pagina aperta
+  ha una chiave sua.

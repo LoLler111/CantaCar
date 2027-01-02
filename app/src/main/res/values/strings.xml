@@ -113,6 +113,8 @@
     <string name="quadro_niente">Non leggo ancora i km: avvicinati ed evita i riflessi, o scrivili a mano.</string>
     <string name="quadro_errore">Fotocamera non disponibile: scrivi i km a mano.</string>
     <string name="quadro_permesso_testo">CantaCar la usa solo per leggere i km dal quadro strumenti, sul telefono e senza salvare foto. In alternativa scrivili a mano.</string>
+    <string name="scatto_aiuto_fattura">Fattura in piano, ben illuminata. Riempi lo schermo con il foglio intero.</string>
+    <string name="scatto_permesso_fattura">CantaCar la usa solo per fotografare la fattura e leggerla sul telefono. In alternativa scegli una foto dalla galleria, un PDF, o scrivi i dati a mano.</string>
     <string name="scatto_permesso_consenti">Consenti</string>
     <string name="scatto_permesso_impostazioni">Apri le impostazioni</string>
 
@@ -228,6 +230,26 @@
 
     <!-- Lavoro fatto -->
     <string name="fatto_titolo">Lavoro fatto</string>
+    <string name="fattura_apri">Leggi dalla fattura</string>
+    <string name="fattura_titolo">Hai la fattura o la ricevuta?</string>
+    <string name="fattura_testo">Cerco data, km, totale, officina e lavori fatti. Se è scritta a mano di solito leggo solo l\'intestazione. Tutto sul telefono: la foto non si salva e i tuoi dati personali si ignorano.</string>
+    <string name="fattura_pdf">File PDF</string>
+    <string name="fattura_leggo">Leggo la fattura…</string>
+    <string name="fattura_fatta">Fattura letta</string>
+    <string name="fattura_lavori">Ho segnato: %s.</string>
+    <string name="fattura_nessun_lavoro">Non ho riconosciuto i lavori: segnali tu qui sotto.</string>
+    <string name="fattura_non_seguiti">C\'è anche qualcosa che non segui per quest\'auto: %s.</string>
+    <string name="fattura_mancano">Non ho trovato: %s.</string>
+    <string name="fattura_controlla">Controlla tutto prima di salvare, soprattutto i campi con il bordo giallo.</string>
+    <string name="fattura_altra_targa">Sulla fattura c\'è la targa %s: è la fattura di quest\'auto?</string>
+    <string name="fattura_diverso">Sulla fattura leggo %s.</string>
+    <string name="fattura_data_oggi">È la data di oggi: sulla fattura non l\'ho trovata.</string>
+    <string name="fattura_poco_leggibile">Qui non riesco a leggere una fattura. Se è stampata, riprova con il foglio in piano e buona luce; se è scritta a mano, conviene compilare qui sotto.</string>
+    <string name="fattura_non_aperta">Non riesco ad aprire questo file. Se è un PDF con la password, o sta su un servizio in rete, prima salvane una copia sul telefono.</string>
+    <string name="fattura_dato_data">la data</string>
+    <string name="fattura_dato_km">i km</string>
+    <string name="fattura_dato_totale">il totale</string>
+    <string name="fattura_dato_officina">l\'officina</string>
     <string name="fatto_modifica">Modifica il lavoro</string>
     <string name="fatto_cosa">Cosa hai fatto?</string>
     <string name="fatto_altro">Altro, per esempio due gomme anteriori</string>

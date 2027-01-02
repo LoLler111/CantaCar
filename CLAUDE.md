@@ -49,9 +49,12 @@ Confermato il 30/12/2026:
 - **Km dal quadro dal vivo** (02/01/2027): si inquadra, i numeri letti diventano pulsanti e l'utente tocca quello
   giusto. Niente scatto.
 - **Promemoria km con frequenza a scelta** (02/01/2027): 2 settimane, 1 mese (predefinito) o 3 mesi; si può spegnere.
+- **Lettura della fattura** (02/01/2027): foto o PDF, riempie «Lavoro fatto». La foto si butta dopo la lettura: mai su disco,
+  nelle copie o nella sincronizzazione.
 
 ## Aperto
 
+- Lettura della fattura provata solo su fatture inventate: ne servono di vere, stampate e a mano, con i dati personali coperti.
 - Quadro strumenti provato solo su immagini inventate: servono prove su quadri veri, soprattutto a rulli e di notte.
 - Lettura provata su un solo libretto vero (Audi A1 del 2020): ne servono altri, di altre marche e anni.
 - Decorrenza dei 10 anni del serbatoio GPL: da confermare con un installatore prima di pubblicare.
@@ -217,7 +220,7 @@ bloccano. Il modulo sopravvive alla chiusura dell'app da parte di Android.
 
 - Motore: **Tesseract** (Tesseract4Android da JitPack, modello `ita` negli asset), solo in `ocr/Motore.kt`. ML Kit
   leggeva poco meglio ma pesava di più e manda dati d'uso a Google.
-- Strada: `Foto` → `Grigia` (pulizia, verso, pendenza) → `Motore` (parole con posizione) → `leggiLibretto`
+- Strada: `Foto` → `Grigia` (pulizia, verso, pendenza) → `Motore` (parole con posizione, guidato da `Lettore`) → `leggiLibretto`
   (campi) → `ModuloAuto.compila`. Tutto tranne `Foto` e `Motore` è Kotlin puro e testato.
 - Campi del libretto (codici europei): A targa, B prima immatricolazione, D.1 marca, D.3 modello,
   E telaio, P.1 cilindrata, P.2 potenza kW, P.3 carburante, P.5 tipo motore. (I) non è la prima immatricolazione.
@@ -248,6 +251,21 @@ bloccano. Il modulo sopravvive alla chiusura dell'app da parte di Android.
 - I pulsanti non cambiano mai posto. Il numero va nel campo e si salva solo con «Salva».
 - Origine `foto` solo se il numero letto non viene cambiato a mano. Una lettura a mano o da foto dello stesso giorno si sostituisce.
 - Prova su quadri finti: sull'emulatore `-camera-back imagefile:<file>`, riletto a ogni apertura della fotocamera.
+
+### Fattura
+
+- Strada: `Foto` (anche `Pdf`, prime 4 pagine) → `Lettore` con `DocumentoFattura` → `Grigia.senzaFili` → `leggiFattura` →
+  `ModuloIntervento.compila`. `Fattura`, `DallaFattura` e `Grigia` sono Kotlin puro e testati.
+- I fili delle tabelle si tolgono prima di leggere: attaccati alle lettere fanno perdere un lavoro su cinque.
+- **Dal parser escono solo data, km, totale, officina, codici dei lavori e targa.** La zona del cliente si butta per prima:
+  niente nome, indirizzo o codice fiscale, e nessuna riga della fattura come testo libero.
+- Un totale è sicuro solo se lo confermano i conti (imponibile e IVA, somma delle righe) o una seconda copia.
+- Nel dubbio un lavoro non si segna: uno segnato per sbaglio sposta la sua scadenza. «Consigliati», «da fare» e «prossimo» non valgono.
+- Tesseract legge la stampa, non la scrittura: a mano di solito resta solo l'officina. Un numero con poca fiducia si lascia vuoto.
+- La data di oggi proposta dall'app cede a quella della fattura; se questa non si legge, lo si dice sotto il campo.
+- Una foto di sola grana (`soloGrana`) si rifiuta prima di leggerla, e dopo un minuto per pagina si smette: Tesseract ci
+  girerebbe sopra per minuti. Vale anche per il libretto.
+- La targa di un'altra auto si segnala (da 3 caratteri diversi), non blocca.
 
 ## Stack
 
@@ -281,7 +299,7 @@ Rosso solo per ciò che è scaduto.
 5. Backup, ripristino, invito all'avvio, sincronizzazione.
 6. Stima dei km e notifiche.
 7. OCR del libretto.
-8. Foto del quadro strumenti e della fattura; PDF dello storico per chi vende l'auto.
+8. Foto del quadro strumenti (fatta) e della fattura (fatta); PDF dello storico per chi vende l'auto.
 
 L'OCR arriva dopo l'inserimento a mano perché usa la stessa scheda di conferma. Alla fine della fase 4
 l'app è già utile: provarla sulle auto vere prima di andare avanti.
@@ -299,4 +317,6 @@ Auto di prova principale: benzina con GPL montato dopo l'immatricolazione.
   tastiera non si apre (vedi `FoglioKm`).
 - Robolectric non vede tastiera, selettore di file e sveglie: prima di chiudere una fase provarle su un
   emulatore (senza KVM va con `-accel off`, lento).
+- Ogni pagina aperta ha una `chiave` sua (`ui/App.kt`): con una fissa, dopo la fotocamera o un'altra app, il modulo successivo
+  ritroverebbe i dati e l'id di quello prima e lo sovrascriverebbe.
 - Mai leggere o scrivere nel repo chiavi di firma e password.

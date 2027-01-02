@@ -78,8 +78,8 @@ import kotlinx.coroutines.awaitCancellation
 import java.util.concurrent.Executors
 
 /**
- * Fotografa il libretto con la fotocamera dell'app: quella del telefono salverebbe la foto nella galleria.
- * Lo scatto resta in memoria, in [LettoreLibretto.scatto].
+ * Fotografa un documento con la fotocamera dell'app: quella del telefono salverebbe la foto nella galleria.
+ * Lo scatto resta in memoria, in `CantaCarApp.scatto`.
  */
 class ScattoActivity : ComponentActivity() {
 
@@ -91,6 +91,7 @@ class ScattoActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.argb(0x80, 0, 0, 0)),
         )
         super.onCreate(savedInstanceState)
+        val cosa = Soggetto.entries.firstOrNull { it.name == intent.getStringExtra(SOGGETTO) } ?: Soggetto.LIBRETTO
         setContent {
             CantaCarTheme {
                 PermessoFotocamera(
@@ -100,9 +101,9 @@ class ScattoActivity : ComponentActivity() {
                         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
                     },
                     onChiudi = ::finish,
-                    perche = R.string.scatto_permesso_testo,
+                    perche = cosa.permesso,
                 ) {
-                    Fotocamera(onScatta = ::scatta, onChiudi = ::finish)
+                    Fotocamera(cosa.aiuto, onScatta = ::scatta, onChiudi = ::finish)
                 }
             }
         }
@@ -124,7 +125,7 @@ class ScattoActivity : ComponentActivity() {
                     }
                     runOnUiThread {
                         if (isFinishing) return@runOnUiThread
-                        app.libretto.scatto = scatto
+                        app.scatto = scatto
                         setResult(Activity.RESULT_OK)
                         finish()
                     }
@@ -135,10 +136,20 @@ class ScattoActivity : ComponentActivity() {
         )
     }
 
-    /** `true` se c'è una foto da leggere in [LettoreLibretto.scatto]. */
-    class Contratto : ActivityResultContract<Unit, Boolean>() {
-        override fun createIntent(context: Context, input: Unit) = Intent(context, ScattoActivity::class.java)
+    /** Cosa si fotografa: cambiano solo i consigli. */
+    enum class Soggetto(@param:StringRes val aiuto: Int, @param:StringRes val permesso: Int) {
+        LIBRETTO(R.string.scatto_aiuto, R.string.scatto_permesso_testo),
+        FATTURA(R.string.scatto_aiuto_fattura, R.string.scatto_permesso_fattura),
+    }
+
+    /** `true` se c'è una foto da leggere in `CantaCarApp.scatto`. */
+    class Contratto : ActivityResultContract<Soggetto, Boolean>() {
+        override fun createIntent(context: Context, input: Soggetto) = Intent(context, ScattoActivity::class.java).putExtra(SOGGETTO, input.name)
         override fun parseResult(resultCode: Int, intent: Intent?) = resultCode == Activity.RESULT_OK
+    }
+
+    private companion object {
+        const val SOGGETTO = "soggetto"
     }
 }
 
@@ -187,7 +198,7 @@ internal fun PermessoFotocamera(
 }
 
 @Composable
-private fun Fotocamera(onScatta: (ImageCapture, onFallito: () -> Unit) -> Unit, onChiudi: () -> Unit) {
+private fun Fotocamera(@StringRes aiuto: Int, onScatta: (ImageCapture, onFallito: () -> Unit) -> Unit, onChiudi: () -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var superficie by remember { mutableStateOf<SurfaceRequest?>(null) }
@@ -207,7 +218,7 @@ private fun Fotocamera(onScatta: (ImageCapture, onFallito: () -> Unit) -> Unit, 
         }
         try {
             val anteprima = Preview.Builder().build().apply { setSurfaceProvider { superficie = it } }
-            // I caratteri del libretto sono piccoli: serve una foto grande e nitida, non veloce.
+            // I caratteri dei documenti sono piccoli: serve una foto grande e nitida, non veloce.
             val scatto = ImageCapture.Builder()
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                 .setResolutionSelector(
@@ -238,7 +249,7 @@ private fun Fotocamera(onScatta: (ImageCapture, onFallito: () -> Unit) -> Unit, 
                     Icon(painterResource(R.drawable.ic_close), stringResource(R.string.azione_chiudi), tint = Color.White)
                 }
                 Text(
-                    stringResource(if (errore) R.string.scatto_errore else if (nonRiuscita) R.string.scatto_non_riuscito else R.string.scatto_aiuto),
+                    stringResource(if (errore) R.string.scatto_errore else if (nonRiuscita) R.string.scatto_non_riuscito else aiuto),
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,

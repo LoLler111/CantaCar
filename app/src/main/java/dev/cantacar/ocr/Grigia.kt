@@ -119,6 +119,61 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
         return Grigia(larghezza, altezza, out)
     }
 
+    /**
+     * C'è solo grana, come in una foto al buio? Il motore la scambierebbe per migliaia di lettere e ci perderebbe
+     * minuti. Anche nella pagina più fitta tra una riga e l'altra c'è il bianco; nella grana no. Dopo [pulita].
+     */
+    fun soloGrana(): Boolean {
+        var piene = 0
+        // A strisce, perché una pagina può essere ancora un po' storta o curva.
+        for (s in 0 until STRETTE) {
+            val da = larghezza * s / STRETTE
+            val a = larghezza * (s + 1) / STRETTE
+            for (y in 0 until altezza) {
+                val cambi = (da + 1 until a).count { (punto(it, y) < 128) != (punto(it - 1, y) < 128) }
+                if (cambi > 0 && cambi >= (a - da) * 0.02f) piene++
+            }
+        }
+        return piene > altezza * STRETTE * GRANA_PIENA
+    }
+
+    /**
+     * Senza i fili delle tabelle: attaccati alle lettere le rendono illeggibili. Un filo è scuro e ha il chiaro da
+     * tutti e due i lati per un lungo tratto; nel testo i tratti verticali lo interrompono subito. Dopo [pulita].
+     */
+    fun senzaFili(): Grigia {
+        val out = punti.copyOf()
+        togliFili(larghezza, altezza, 1, larghezza, out)
+        togliFili(altezza, larghezza, larghezza, 1, out)
+        return Grigia(larghezza, altezza, out)
+    }
+
+    /** [avanti] e [fianco]: di quanto spostarsi in [punti] lungo il filo e di traverso. */
+    private fun togliFili(lunghezza: Int, file: Int, avanti: Int, fianco: Int, out: ByteArray) {
+        fun grigio(i: Int) = punti[i].toInt() and 0xFF
+        fun filo(i: Int) = grigio(i) + STACCO <= minOf(grigio(i - fianco * LATO), grigio(i + fianco * LATO))
+        for (f in LATO until file - LATO) {
+            val riga = f * fianco
+            var da = -1
+            var ultimo = -1
+            for (x in 0..lunghezza) {
+                if (x < lunghezza && filo(riga + x * avanti)) {
+                    if (da < 0) da = x
+                    ultimo = x
+                } else if (da >= 0 && (x == lunghezza || x - ultimo > BUCO)) {
+                    if (ultimo - da >= LUNGO) for (i in da..ultimo) {
+                        val qui = riga + i * avanti
+                        if (!filo(qui)) continue
+                        val su = grigio(qui - fianco * LATO)
+                        val giu = grigio(qui + fianco * LATO)
+                        for (k in 1 - LATO until LATO) out[qui + k * fianco] = (su + (giu - su) * (k + LATO) / (2 * LATO)).toByte()
+                    }
+                    da = -1
+                }
+            }
+        }
+    }
+
     /** Dal punto più scuro al più chiaro su tutta la scala: un quadro spento o di notte ha poco contrasto. */
     fun contrastata(): Grigia {
         val min = punti.minOf { it.toInt() and 0xFF }
@@ -262,5 +317,14 @@ class Grigia(val larghezza: Int, val altezza: Int, val punti: ByteArray) {
         const val GRANA = 0.0028f
         const val PASSO = 8
         const val RAGGIO = 10
+
+        /** Quante righe di punti sono piene: in una pagina fitta meno della metà, nella grana quasi tutte. */
+        const val GRANA_PIENA = 0.7f
+
+        /** Un filo di tabella: quanto è più scuro dei suoi lati, a che distanza si guardano, quanto è lungo, che interruzioni ha. */
+        const val STACCO = 22
+        const val LATO = 7
+        const val LUNGO = 70
+        const val BUCO = 2
     }
 }

@@ -25,42 +25,56 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.cantacar.R
 import dev.cantacar.app
+import dev.cantacar.calcolo.Lavoro
+import dev.cantacar.calcolo.chiave
 import dev.cantacar.data.Cambio
 import dev.cantacar.data.Carburante
+import dev.cantacar.data.Voce
 import dev.cantacar.modulo.DalLibretto
+import dev.cantacar.modulo.DallaFattura
 import dev.cantacar.modulo.Gas
 import dev.cantacar.modulo.ModuloAuto
+import dev.cantacar.modulo.ModuloIntervento
+import dev.cantacar.ocr.DatiFattura
+import dev.cantacar.ocr.DatiLibretto
 import dev.cantacar.ocr.Dato
+import dev.cantacar.ocr.DatoFattura
 import dev.cantacar.ocr.Foto
-import dev.cantacar.ocr.LettoreLibretto.Motivo
-import dev.cantacar.ocr.LettoreLibretto.Stato
+import dev.cantacar.ocr.Lettore.Motivo
+import dev.cantacar.ocr.Lettore.Stato
 import dev.cantacar.ocr.QuadroActivity
 import dev.cantacar.ocr.ScattoActivity
+import dev.cantacar.ui.Formati
 import dev.cantacar.ui.Riquadro
 import dev.cantacar.ui.TestoErrore
 import dev.cantacar.ui.nome
 
 internal val DalLibrettoSaver = listSaver<DalLibretto, String>(save = { it.salva() }, restore = { DalLibretto.leggi(it) })
+internal val DallaFatturaSaver = listSaver<DallaFattura, String>(save = { it.salva() }, restore = { DallaFattura.leggi(it) })
 
-/** Da dove prendere la foto. [fotocamera] manca sui dispositivi che non ce l'hanno. */
-internal class FonteFoto(val fotocamera: (() -> Unit)?, val galleria: () -> Unit)
+/** Da dove prendere la foto. [fotocamera] manca sui dispositivi che non ce l'hanno, [pdf] se non ha senso. */
+internal class FonteFoto(val fotocamera: (() -> Unit)?, val galleria: () -> Unit, val pdf: (() -> Unit)?)
 
 @Composable
-internal fun rememberFonteFoto(): FonteFoto {
+internal fun rememberFonteFoto(cosa: ScattoActivity.Soggetto, pdf: Boolean = false, onFoto: (Foto) -> Unit): FonteFoto {
     val app = LocalContext.current.app
     val fotocamera = rememberLauncherForActivityResult(ScattoActivity.Contratto()) { fatta ->
-        val scatto = app.libretto.scatto
-        app.libretto.scatto = null
-        if (fatta && scatto != null) app.libretto.leggi(scatto)
+        val scatto = app.scatto
+        app.scatto = null
+        if (fatta && scatto != null) onFoto(scatto)
     }
     // Il selettore di Android mostra solo la foto scelta: nessun permesso sulla galleria.
     val galleria = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) app.libretto.leggi(Foto.Galleria(uri))
+        if (uri != null) onFoto(Foto.Galleria(uri))
+    }
+    val documento = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onFoto(Foto.Pdf(uri))
     }
     fun <T> ActivityResultLauncher<T>.apri(input: T) {
         app.scegliendoFile = true
@@ -73,8 +87,9 @@ internal fun rememberFonteFoto(): FonteFoto {
     }
     val ceFotocamera = remember { app.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
     return FonteFoto(
-        fotocamera = if (ceFotocamera) ({ fotocamera.apri(Unit) }) else null,
+        fotocamera = if (ceFotocamera) ({ fotocamera.apri(cosa) }) else null,
         galleria = { galleria.apri(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        pdf = if (pdf) ({ documento.apri(arrayOf("application/pdf")) }) else null,
     )
 }
 
@@ -92,7 +107,7 @@ internal fun rememberQuadro(onLetto: (Int) -> Unit): ((QuadroActivity.Contratto.
 
 /** In cima al modulo: scansiona, a che punto è la lettura, cosa ha trovato. */
 @Composable
-internal fun RiquadroLibretto(stato: Stato, dal: DalLibretto, modulo: ModuloAuto, fonte: FonteFoto, onAnnulla: () -> Unit) {
+internal fun RiquadroLibretto(stato: Stato<DatiLibretto>, dal: DalLibretto, modulo: ModuloAuto, fonte: FonteFoto, onAnnulla: () -> Unit) {
     val fatto = dal.letti.isNotEmpty()
     Riquadro {
         Text(
@@ -130,6 +145,69 @@ internal fun RiquadroLibretto(stato: Stato, dal: DalLibretto, modulo: ModuloAuto
     }
 }
 
+/**
+ * In cima a «Lavoro fatto». Finché non serve è un pulsante solo: quasi sempre un lavoro si segna senza fattura.
+ */
+@Composable
+internal fun RiquadroFattura(
+    stato: Stato<DatiFattura>,
+    dalla: DallaFattura,
+    modulo: ModuloIntervento,
+    lavori: List<Voce>,
+    aperto: Boolean,
+    fonte: FonteFoto,
+    onApri: () -> Unit,
+    onAnnulla: () -> Unit,
+) {
+    val fermo = stato is Stato.Fermo || stato is Stato.Letto
+    if (!aperto && !dalla.fatta && fermo) {
+        FilledTonalButton(onApri, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.fattura_apri), textAlign = TextAlign.Center) }
+        return
+    }
+    val res = LocalResources.current
+    Riquadro {
+        Text(
+            stringResource(
+                when {
+                    stato is Stato.Leggo -> if (stato.capovolta) R.string.scansione_riprovo else R.string.fattura_leggo
+                    dalla.fatta -> R.string.fattura_fatta
+                    else -> R.string.fattura_titolo
+                },
+            ),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        if (stato is Stato.Leggo) {
+            LinearProgressIndicator(progress = { stato.percento / 100f }, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp))
+            TextButton(onClick = onAnnulla) { Text(stringResource(R.string.azione_annulla)) }
+            return@Riquadro
+        }
+        val righe = if (!dalla.fatta) listOf(stringResource(R.string.fattura_testo)) else buildList {
+            val riconosciuti = lavori.filter { it.chiave in dalla.lavori }.map { res.nome(it) }
+            add(if (riconosciuti.isEmpty()) stringResource(R.string.fattura_nessun_lavoro) else stringResource(R.string.fattura_lavori, riconosciuti.joinToString(", ")))
+            val altri = dalla.nonSeguiti.mapNotNull { Lavoro.di(it) }.map { stringResource(it.nome) }
+            if (altri.isNotEmpty()) add(stringResource(R.string.fattura_non_seguiti, altri.joinToString(", ")))
+            val mancanti = dalla.mancanti(modulo).map { stringResource(it.nome) }
+            if (mancanti.isNotEmpty()) add(stringResource(R.string.fattura_mancano, mancanti.joinToString(", ")))
+            add(stringResource(R.string.fattura_controlla))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (riga in righe) Text(riga, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            dalla.altraTarga?.let { TestoErrore(stringResource(R.string.fattura_altra_targa, it)) }
+            if (stato is Stato.Fallito) {
+                TestoErrore(
+                    stringResource(
+                        when (stato.motivo) {
+                            Motivo.FOTO_NON_APERTA -> R.string.fattura_non_aperta
+                            Motivo.POCO_LEGGIBILE -> R.string.fattura_poco_leggibile
+                        },
+                    ),
+                )
+            }
+        }
+        Pulsanti(fonte, dalla.fatta)
+    }
+}
+
 @Composable
 private fun Pulsanti(fonte: FonteFoto, fatto: Boolean) {
     @Composable
@@ -150,10 +228,25 @@ private fun Pulsanti(fonte: FonteFoto, fatto: Boolean) {
             Text(stringResource(R.string.scansione_galleria), textAlign = TextAlign.Center)
         }
     }
+
+    @Composable
+    fun pdf(modifier: Modifier) {
+        FilledTonalButton(fonte.pdf ?: return, modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.fattura_pdf)) }
+    }
     if (LocalDensity.current.fontScale > 1.3f) {
         Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
             fotocamera(Modifier.fillMaxWidth())
             galleria(Modifier.fillMaxWidth())
+            pdf(Modifier.fillMaxWidth())
+        }
+    } else if (fonte.pdf != null) {
+        // In tre su una riga «Fotocamera» andrebbe a capo.
+        Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+            fotocamera(Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                galleria(Modifier.weight(1f))
+                pdf(Modifier.weight(1f))
+            }
         }
     } else {
         Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
@@ -200,4 +293,27 @@ private val Dato.nome: Int
         Dato.GAS -> R.string.gas_gpl
         Dato.MOTORE -> R.string.campo_motore
         Dato.CAMBIO -> R.string.campo_cambio
+    }
+
+/** Cosa dire sotto un campo letto dalla fattura. */
+@Composable
+internal fun avviso(dalla: DallaFattura, dato: DatoFattura, modulo: ModuloIntervento): String? = when (val a = dalla.avviso(dato, modulo)) {
+    null -> null
+    DallaFattura.Avviso.Dubbio -> stringResource(R.string.scansione_dubbio)
+    is DallaFattura.Avviso.Diverso -> stringResource(
+        R.string.fattura_diverso,
+        when (dato) {
+            DatoFattura.DATA -> a.valore.replace(Regex("(..)(..)(....)"), "$1/$2/$3")
+            DatoFattura.KM -> a.valore.toIntOrNull()?.let(Formati::km) ?: a.valore
+            DatoFattura.COSTO, DatoFattura.OFFICINA -> a.valore
+        },
+    )
+}
+
+private val DatoFattura.nome: Int
+    get() = when (this) {
+        DatoFattura.DATA -> R.string.fattura_dato_data
+        DatoFattura.KM -> R.string.fattura_dato_km
+        DatoFattura.COSTO -> R.string.fattura_dato_totale
+        DatoFattura.OFFICINA -> R.string.fattura_dato_officina
     }
