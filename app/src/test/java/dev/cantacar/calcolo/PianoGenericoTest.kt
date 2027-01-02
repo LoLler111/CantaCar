@@ -56,9 +56,9 @@ class PianoGenericoTest {
     fun leVociDelGplSonoDellImpianto() {
         val auto = Auto("a", "Auto", Carburante.BENZINA)
         val voci = PianoGenerico.voci(auto, Componente("g", "a", TipoComponente.GPL))
-        assertEquals(5, voci.size)
+        assertEquals(6, voci.size)
         assertTrue(voci.all { it.componenteId == "g" && it.autoId == "a" && it.origine == OrigineIntervallo.GENERICO })
-        assertEquals(5, voci.map { it.id }.toSet().size)
+        assertEquals(6, voci.map { it.id }.toSet().size)
     }
 
     @Test
@@ -74,7 +74,7 @@ class PianoGenericoTest {
         // Se questo test fallisce si stanno perdendo i collegamenti con i dati già salvati.
         assertEquals(
             "olio_motore filtro_aria distribuzione liquido_raffreddamento candele filtro_gasolio filtro_abitacolo " +
-                "liquido_freni pastiglie_gomme olio_cambio revisione serbatoio_gpl bombole_metano filtri_gpl valvole_gpl " +
+                "liquido_freni pastiglie_gomme olio_cambio revisione serbatoio_gpl bombole_metano filtri_gpl filtro_gpl_liquido valvole_gpl " +
                 "riduttore_gpl gomme_invernali gomme_estive",
             Lavoro.entries.joinToString(" ") { it.codice },
         )

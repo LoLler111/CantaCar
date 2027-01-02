@@ -47,6 +47,7 @@ val Lavoro.nome: Int
         Lavoro.SERBATOIO_GPL -> R.string.lavoro_serbatoio_gpl
         Lavoro.BOMBOLE_METANO -> R.string.lavoro_bombole_metano
         Lavoro.FILTRI_GPL -> R.string.lavoro_filtri_gpl
+        Lavoro.FILTRO_GPL_LIQUIDO -> R.string.lavoro_filtro_gpl_liquido
         Lavoro.VALVOLE_GPL -> R.string.lavoro_valvole_gpl
         Lavoro.RIDUTTORE_GPL -> R.string.lavoro_riduttore_gpl
         Lavoro.GOMME_INVERNALI -> R.string.lavoro_gomme_invernali

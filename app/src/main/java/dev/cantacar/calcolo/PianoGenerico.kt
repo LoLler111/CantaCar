@@ -37,6 +37,7 @@ object PianoGenerico {
     )
     private val gpl = listOf(
         Riga(Lavoro.FILTRI_GPL, 15_000),
+        Riga(Lavoro.FILTRO_GPL_LIQUIDO, 30_000),
         Riga(Lavoro.CANDELE, 20_000),
         Riga(Lavoro.VALVOLE_GPL, 20_000),
         Riga(Lavoro.RIDUTTORE_GPL, 100_000),

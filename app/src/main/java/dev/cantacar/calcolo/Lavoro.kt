@@ -33,7 +33,9 @@ enum class Lavoro(
     SERBATOIO_GPL("serbatoio_gpl", legge = true),
     BOMBOLE_METANO("bombole_metano", legge = true),
 
+    /** Il filtro della fase gassosa. All'inizio era uno solo per tutte e due, da qui il codice. */
     FILTRI_GPL("filtri_gpl"),
+    FILTRO_GPL_LIQUIDO("filtro_gpl_liquido"),
     VALVOLE_GPL("valvole_gpl"),
     RIDUTTORE_GPL("riduttore_gpl"),
     GOMME_INVERNALI("gomme_invernali"),

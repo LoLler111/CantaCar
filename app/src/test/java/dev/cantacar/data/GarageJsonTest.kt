@@ -105,6 +105,21 @@ class GarageJsonTest {
     }
 
     @Test
+    fun ilFiltroLiquidoSiAggiungeUnaVoltaSola() {
+        val gpl = """"componenti":[{"id":"g","autoId":"a","tipo":"gpl"}],"""
+        fun filtri(stato: String, altro: String = "") =
+            """"voci":[{"id":"v","autoId":"a","componenteId":"g","tipoLavoro":"filtri_gpl","ogniKm":15000,"origine":"generico",$altro"statoIniziale":"$stato"}]"""
+        val mai = json("$auto,$gpl${filtri(StatoIniziale.MAI_FATTO.codice)}").garage
+        val liquido = mai.voci.single { it.tipoLavoro == "filtro_gpl_liquido" }
+        assertEquals(30_000 to StatoIniziale.MAI_FATTO, liquido.ogniKm to liquido.statoIniziale)
+        assertEquals(mai, GarageJson.decode(GarageJson.encode(mai)).garage)
+        // Già cambiato, ma non si sa se tutti e due. Spento a mano: spento anche questo.
+        val fatto = json("""$auto,$gpl${filtri(StatoIniziale.MAI_FATTO.codice)},"interventi":[{"id":"i","autoId":"a","km":58000,"voci":["v"]}]""").garage
+        assertEquals(StatoIniziale.NON_LO_SO, fatto.voci.last().statoIniziale)
+        assertEquals(listOf(false, false), json("$auto,$gpl${filtri(StatoIniziale.NON_LO_SO.codice, "\"attiva\":false,")}").garage.voci.map { it.attiva })
+    }
+
+    @Test
     fun loStoricoTieneLeVociEliminate() {
         val letto = json("""$auto,"interventi":[{"id":"i","autoId":"a","voci":["sparita"]}]""")
         assertEquals(listOf("sparita"), letto.garage.interventi.single().voci)

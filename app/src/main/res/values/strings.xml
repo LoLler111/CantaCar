@@ -187,7 +187,8 @@
     <string name="lavoro_revisione">Revisione</string>
     <string name="lavoro_serbatoio_gpl">Serbatoio GPL</string>
     <string name="lavoro_bombole_metano">Bombole del metano</string>
-    <string name="lavoro_filtri_gpl">Filtri GPL</string>
+    <string name="lavoro_filtri_gpl">Filtro GPL fase gassosa</string>
+    <string name="lavoro_filtro_gpl_liquido">Filtro GPL fase liquida</string>
     <string name="lavoro_valvole_gpl">Controllo valvole</string>
     <string name="lavoro_riduttore_gpl">Controllo riduttore GPL</string>
     <string name="lavoro_gomme_invernali">Gomme invernali</string>

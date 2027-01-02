@@ -140,7 +140,31 @@ object GarageJson {
                 },
                 interventi = lista(root, "interventi", ::intervento).diAuto(idAuto) { it.autoId },
                 eliminati = eliminati,
-            )
+            ).conFiltroLiquido()
+        }
+
+        /**
+         * Le prime versioni avevano un solo lavoro per i due filtri del GPL: quello salvato è la fase gassosa,
+         * qui si aggiunge la liquida. L'id è fisso, così due telefoni sincronizzati non ne creano due. Se il
+         * filtro era già stato cambiato non si sa se anche questo: resta da verificare.
+         */
+        private fun Garage.conFiltroLiquido(): Garage {
+            val impianti = componenti.filter { it.tipo == TipoComponente.GPL }.mapTo(HashSet()) { it.id }
+            val conLiquido = voci.filter { it.tipoLavoro == "filtro_gpl_liquido" }.mapTo(HashSet()) { it.componenteId }
+            val nuove = voci.filter { it.tipoLavoro == "filtri_gpl" && it.componenteId in impianti - conLiquido }.map { gassosa ->
+                val cambiato = interventi.any { gassosa.id in it.voci }
+                Voce(
+                    id = "${gassosa.id}-liquido",
+                    autoId = gassosa.autoId,
+                    componenteId = gassosa.componenteId,
+                    tipoLavoro = "filtro_gpl_liquido",
+                    ogniKm = 30_000,
+                    attiva = gassosa.attiva,
+                    statoIniziale = if (cambiato) StatoIniziale.NON_LO_SO else gassosa.statoIniziale,
+                    updatedAt = gassosa.updatedAt,
+                )
+            }
+            return if (nuove.isEmpty()) this else copy(voci = voci + nuove)
         }
 
         private fun auto(o: JSONObject): Auto? {

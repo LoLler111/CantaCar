@@ -71,6 +71,15 @@ class ScadenzeTest {
     }
 
     @Test
+    fun iDueFiltriGplVannoOgnunoPerConto() {
+        val g = garage(km = 50_000, gpl = true).maiFatto(Lavoro.FILTRI_GPL).maiFatto(Lavoro.FILTRO_GPL_LIQUIDO)
+        assertEquals(60_000 to 75_000, g.scadenza(Lavoro.FILTRI_GPL).km to g.scadenza(Lavoro.FILTRO_GPL_LIQUIDO).km)
+        // Cambiare quello della fase gassosa non conta per l'altro.
+        val dopo = g.fatto(Lavoro.FILTRI_GPL, km = 60_000)
+        assertEquals(75_000 to 75_000, dopo.scadenza(Lavoro.FILTRI_GPL).km to dopo.scadenza(Lavoro.FILTRO_GPL_LIQUIDO).km)
+    }
+
+    @Test
     fun candeleMaiCambiateConGplSonoGiaScadute() {
         val s = garage(km = 40_000).montaGpl(km = 39_000).maiFatto(Lavoro.CANDELE).scadenza(Lavoro.CANDELE)
         assertEquals(20_000, s.km)

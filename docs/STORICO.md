@@ -96,3 +96,5 @@
   sola, girata, storta e ritagliata male. Corretti la targa stampata più in alto del suo codice, a filo del
   riquadro, e il verso sbagliato quando il ritaglio prende un pezzo della pagina accanto.
 - Cambio letto da «TIPO CAMBIO = MEC» a pagina 3, già scelto nel modulo ma sempre da controllare.
+- Filtri GPL separati: fase gassosa ogni 15.000 km e fase liquida ogni 30.000, valori indicati dall'utente. Le auto già
+  salvate ricevono il secondo da sole; se il vecchio «Filtri GPL» era già stato cambiato, la fase liquida è da verificare.

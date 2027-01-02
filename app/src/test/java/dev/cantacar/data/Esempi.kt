@@ -32,6 +32,8 @@ internal object Esempi {
                 "v4", "a1", "a1-auto", "personale", nome = "Assicurazione", ogniMesi = 12,
                 scadenzaFissa = LocalDate.of(2027, 2, 15), origine = OrigineIntervallo.CASA, updatedAt = T,
             ),
+            // Nel file non c'è: la 0.1.0 aveva un solo lavoro per i due filtri, questo si aggiunge leggendo.
+            Voce("v1-liquido", "a1", "g1", "filtro_gpl_liquido", ogniKm = 30_000, updatedAt = T),
         ),
         interventi = listOf(
             Intervento(

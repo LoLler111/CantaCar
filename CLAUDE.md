@@ -43,6 +43,7 @@ Confermato il 30/12/2026:
   non compare con la sincronizzazione attiva.
 - **OCR con Tesseract** (31/12/2026). La foto del libretto si scatta o **si sceglie dalla galleria**.
 - **Il cambio si legge dal libretto** (pagina 3) e si propone già scelto, sempre da controllare.
+- **Filtri GPL separati** (02/01/2027): fase gassosa ogni 15.000 km, fase liquida ogni 30.000.
 
 ## Aperto
 
@@ -141,11 +142,13 @@ Intervento  id, autoId, data?, km?, voci[], descrizione?, costoCentesimi?, offic
 19. Una data scritta dall'utente senza ripetizione, una volta rispettata (fatto negli ultimi 6 mesi o dopo),
     chiede quella nuova.
 
-Il codice è in `calcolo/`. I codici dei lavori (`Lavoro.codice`) sono salvati nei dati: non cambiano mai.
+Il codice è in `calcolo/`. I codici dei lavori (`Lavoro.codice`) sono salvati nei dati: non cambiano mai. `filtri_gpl` è
+la fase gassosa; alle auto salvate prima si aggiunge la liquida leggendo il file (`GarageJson`).
 
 Casi di test minimi:
 
-- Impianto GPL a 45.000 km, filtri ogni 15.000, mai cambiati → 60.000. Cambiati a 58.000 → 73.000.
+- Impianto GPL a 45.000 km, filtro gassoso ogni 15.000, mai cambiato → 60.000. Cambiato a 58.000 → 73.000.
+- Stesso impianto, filtro liquido ogni 30.000, mai cambiato → 75.000, anche se si cambia quello gassoso.
 - Candele mai cambiate, auto a 40.000 km, intervallo GPL 20.000 → già scadute, da controllare.
 - Olio ogni 15.000 km o 12 mesi: con pochi km vince la data, con molti km vincono i km.
 - Serbatoio GPL collaudato il 10/03/2024 → 10/03/2034, qualunque sia l'immatricolazione.
@@ -169,7 +172,8 @@ Casi di test minimi:
 | Tutte | Liquido freni | - | 24 |
 | Tutte | Controllo pastiglie e gomme | 15.000 | 12 |
 | Cambio automatico | Olio cambio | nessun numero | nessun numero |
-| GPL | Filtri fase liquida e gassosa | 15.000 | - |
+| GPL | Filtro fase gassosa | 15.000 | - |
+| GPL | Filtro fase liquida | 30.000 | - |
 | GPL | Candele | 20.000 | - |
 | GPL | Controllo valvole (se il motore lo richiede) | 20.000 | - |
 | GPL | Controllo riduttore | 100.000 | - |
